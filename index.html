@@ -362,18 +362,27 @@
     const auth = getAuth(app);
 
     const PLACEHOLDER_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
-        <rect width="300" height="200" fill="#e2e8f0"/>
-        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="16" font-weight="bold">Sasi Stores</text>
-      </svg>`
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="#e2e8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="16" font-weight="bold">Sasi Stores</text></svg>`
     );
 
+    const itemImageMap = {
+      "සම්බා සහල් (Samba Rice)": "images/samba.jpg",
+      "b lunu": "images/b-lunu.jpg",
+      "sudu lunu": "images/sudu-lunu.jpg",
+      "bollu": "images/bollu.jpg",
+      "kukula": "images/kukula.jpg",
+      "mas": "images/mas.jpg",
+      "the kudu": "images/the-kudu.jpg",
+      "miris kudu": "images/miris-kudu.jpg",
+      "pol": "images/pol.jpg"
+    };
+
     const defaultItems = [
-      { id: "item-1", name: "සම්බා සහල් (Samba Rice)", category: "Grocery", price: 230, unit: "1 kg", inStock: true, image: "images/sudu-hal.jpg" },
-      { id: "item-2", name: "සුදු සීනි (White Sugar)", category: "Grocery", price: 265, unit: "1 kg", inStock: true, image: "images/sudu-sini.jpg" },
-      { id: "item-3", name: "මයිසූර් පරිප්පු (Dhal)", category: "Grocery", price: 320, unit: "1 kg", inStock: true, image: "images/parippu.jpg" },
-      { id: "item-4", name: "CR Book (පිටු 160)", category: "School", price: 380, unit: "1 pc", inStock: true, image: "images/cr-book.jpg" },
-      { id: "item-5", name: "PVC Pipe 1 inch", category: "Hardware", price: 450, unit: "1 length", inStock: true, image: "images/pvc-pipe.jpg" }
+      { id: "item-1", name: "සම්බා සහල් (Samba Rice)", category: "Grocery", price: 230, unit: "1 kg", inStock: true, image: "images/samba.jpg" },
+      { id: "item-2", name: "සුදු සීනි (White Sugar)", category: "Grocery", price: 265, unit: "1 kg", inStock: true, image: "" },
+      { id: "item-3", name: "මයිසූර් පරිප්පු (Dhal)", category: "Grocery", price: 320, unit: "1 kg", inStock: true, image: "" },
+      { id: "item-4", name: "CR Book (පිටු 160)", category: "School", price: 380, unit: "1 pc", inStock: true, image: "" },
+      { id: "item-5", name: "PVC Pipe 1 inch", category: "Hardware", price: 450, unit: "1 length", inStock: true, image: "" }
     ];
 
     let items = [...defaultItems];
@@ -434,26 +443,28 @@
       }
 
       grid.innerHTML = filtered.map(it => {
+        const mappedImg = itemImageMap[(it.name || "").trim()];
         const hasCustomImg = typeof it.image === "string" && it.image.trim() !== "";
-        const imgSrc = hasCustomImg ? it.image.trim() : PLACEHOLDER_IMG;
+        const imgSrc = hasCustomImg ? it.image.trim() : (mappedImg || PLACEHOLDER_IMG);
+
         return `
-        <div class="card">
-          <div>
-            <img src="${imgSrc}" alt="${it.name || 'Item'}" class="item-img" onerror="if(this.src!=='${PLACEHOLDER_IMG}'){this.src='${PLACEHOLDER_IMG}';}" />
-            <span class="cat-tag">${it.category || "Grocery"}</span>
-            <div class="item-name">${it.name || ""}</div>
-            <div class="item-unit">${it.unit || "1 pc"}</div>
+          <div class="card">
+            <div>
+              <img src="${imgSrc}" alt="${it.name || 'Item'}" class="item-img" onerror="if(this.src!=='${PLACEHOLDER_IMG}'){this.src='${PLACEHOLDER_IMG}';}" />
+              <span class="cat-tag">${it.category || "Grocery"}</span>
+              <div class="item-name">${it.name || ""}</div>
+              <div class="item-unit">${it.unit || "1 pc"}</div>
+            </div>
+            <div>
+              ${it.inStock !== false
+                ? `<div class="item-price">Rs. ${Number(it.price || 0).toFixed(2)}</div>
+                   <button class="btn-primary btn-sm" style="width:100%;" onclick="addToCart('${it.id}')">+ Add to Cart</button>`
+                : `<div class="out-badge">Out of Stock</div>
+                   <button class="btn-sm btn-dark" style="width:100%; opacity:0.5;" disabled>Unavailable</button>`
+              }
+            </div>
           </div>
-          <div>
-            ${it.inStock !== false
-              ? `<div class="item-price">Rs. ${Number(it.price || 0).toFixed(2)}</div>
-                 <button class="btn-primary btn-sm" style="width:100%;" onclick="addToCart('${it.id}')">+ Add to Cart</button>`
-              : `<div class="out-badge">Out of Stock</div>
-                 <button class="btn-sm btn-dark" style="width:100%; opacity:0.5;" disabled>Unavailable</button>`
-            }
-          </div>
-        </div>
-      `;
+        `;
       }).join("");
     };
 
@@ -578,7 +589,8 @@
       const category = document.getElementById("newCategory").value;
       const price = parseFloat(document.getElementById("newPrice").value);
       const unit = document.getElementById("newUnit").value.trim() || "1 pc";
-      const image = document.getElementById("newImage").value.trim();
+      const imageInput = document.getElementById("newImage");
+      const image = imageInput ? imageInput.value.trim() : "";
       if (!name || isNaN(price)) {
         return alert("භාණ්ඩයේ නම සහ මිල (Rs.) නිවැරදිව ඇතුළත් කරන්න.");
       }
@@ -597,7 +609,7 @@
         document.getElementById("newName").value = "";
         document.getElementById("newPrice").value = "";
         document.getElementById("newUnit").value = "";
-        document.getElementById("newImage").value = "";
+        if (imageInput) imageInput.value = "";
         alert("✅ අලුත් භාණ්ඩය සාර්ථකව එකතු කරන ලදී!");
       } catch (err) {
         console.error("Add item error:", err);
