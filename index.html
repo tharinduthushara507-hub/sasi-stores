@@ -23,7 +23,7 @@
         linear-gradient(rgba(240, 253, 244, 0.88), rgba(248, 250, 252, 0.92)),
         url("images/bg.jpg") center / cover fixed no-repeat;
       color: var(--text);
-      padding-bottom: 85px;
+      padding-bottom: 105px;
       min-height: 100vh;
     }
 
@@ -78,7 +78,8 @@
       font-weight: 500;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
-    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .header-actions { display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .header-actions.admin-visible { display: flex; }
 
     button {
       cursor: pointer;
@@ -192,6 +193,22 @@
       gap: 12px;
     }
 
+    .admin-footer-link {
+      max-width: 1100px;
+      margin: 24px auto 8px;
+      padding: 0 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .admin-footer-link button {
+      background: transparent;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.78rem;
+      text-decoration: underline;
+    }
+
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -261,9 +278,10 @@
         <h1>🛒 Sasi Stores <span class="accent-text">(සසි ස්ටෝර්ස්)</span></h1>
         <p>Ruppe, Nildandahinna • Open: 7:00 AM – 8:30 PM • WhatsApp: 070 151 9332</p>
       </div>
-      <div class="header-actions">
+      <div id="adminHeaderActions" class="header-actions">
         <button class="btn-light" onclick="openOrdersModal()">📋 Orders (<span id="orderCount">0</span>)</button>
         <button class="btn-accent" onclick="openAdminGate()">⚙️ Manage Shop</button>
+        <button class="btn-dark btn-sm" onclick="logoutAdmin()">Exit Admin</button>
       </div>
     </div>
   </header>
@@ -286,6 +304,11 @@
     </div>
 
     <div id="itemsGrid" class="grid"></div>
+  </div>
+
+  <div class="admin-footer-link">
+    <span id="adminModeStatus">Customer View</span> •
+    <button type="button" onclick="promptAdminLogin()">Admin Login</button>
   </div>
 
   <div class="cart-bar">
@@ -396,6 +419,9 @@
     import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
+    const ADMIN_PIN = "1234";
+    const ADMIN_STORAGE_KEY = "sasi_stores_admin_unlocked";
+
     const firebaseConfig = {
       apiKey: "AIzaSyA86tF9_v5TfVH-Rro5aabsb71zGCyMW7M",
       authDomain: "sasi-stores-b13df.firebaseapp.com",
@@ -438,9 +464,52 @@
     let orders = [];
     let cart = {};
     let isCloudReady = false;
+    let isAdminUnlocked = false;
 
     const itemsCol = collection(db, "sasi_stores_items");
     const ordersCol = collection(db, "sasi_stores_orders");
+
+    function applyAdminVisibility() {
+      const actions = document.getElementById("adminHeaderActions");
+      const status = document.getElementById("adminModeStatus");
+      if (isAdminUnlocked) {
+        actions.classList.add("admin-visible");
+        status.textContent = "Admin View Active";
+      } else {
+        actions.classList.remove("admin-visible");
+        status.textContent = "Customer View";
+        closeModal("adminModal");
+        closeModal("ordersModal");
+      }
+    }
+
+    function initAdminState() {
+      const params = new URLSearchParams(window.location.search);
+      const saved = sessionStorage.getItem(ADMIN_STORAGE_KEY) === "1";
+      isAdminUnlocked = saved;
+      applyAdminVisibility();
+
+      if (params.get("admin") === "1" && !isAdminUnlocked) {
+        promptAdminLogin();
+      }
+    }
+
+    window.promptAdminLogin = function () {
+      const pin = prompt("Admin PIN ඇතුළත් කරන්න:");
+      if (pin === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
+        applyAdminVisibility();
+      } else if (pin !== null) {
+        alert("PIN අංකය වැරදියි!");
+      }
+    };
+
+    window.logoutAdmin = function () {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem(ADMIN_STORAGE_KEY);
+      applyAdminVisibility();
+    };
 
     signInAnonymously(auth).catch((err) => {
       console.error("Auth error:", err);
@@ -601,6 +670,7 @@
     };
 
     window.openOrdersModal = function () {
+      if (!isAdminUnlocked) return promptAdminLogin();
       renderOrders();
       document.getElementById("ordersModal").classList.add("open");
     };
@@ -624,8 +694,16 @@
     }
 
     window.openAdminGate = function () {
+      if (isAdminUnlocked) {
+        renderAdminTable();
+        document.getElementById("adminModal").classList.add("open");
+        return;
+      }
       const pin = prompt("Admin PIN ඇතුළත් කරන්න:");
-      if (pin === "1234") {
+      if (pin === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem(ADMIN_STORAGE_KEY, "1");
+        applyAdminVisibility();
         renderAdminTable();
         document.getElementById("adminModal").classList.add("open");
       } else if (pin !== null) {
@@ -634,6 +712,7 @@
     };
 
     window.addNewItem = async function () {
+      if (!isAdminUnlocked) return;
       const name = document.getElementById("newName").value.trim();
       const category = document.getElementById("newCategory").value;
       const price = parseFloat(document.getElementById("newPrice").value);
@@ -667,6 +746,7 @@
     };
 
     window.updatePrice = async function (id, currentPrice) {
+      if (!isAdminUnlocked) return;
       const val = prompt("නව මිල (Rs.) ඇතුළත් කරන්න:", currentPrice);
       const num = parseFloat(val);
       if (val !== null && !isNaN(num)) {
@@ -682,6 +762,7 @@
     };
 
     window.updateImage = async function (id, currentImage) {
+      if (!isAdminUnlocked) return;
       const val = prompt("Photo path එක ඇතුළත් කරන්න (උදා: images/sugar.jpg):", currentImage || "");
       if (val !== null) {
         if (isCloudReady) {
@@ -696,6 +777,7 @@
     };
 
     window.toggleStock = async function (id, currentStock) {
+      if (!isAdminUnlocked) return;
       const nextStock = !(currentStock !== false);
       if (isCloudReady) {
         await updateDoc(doc(itemsCol, id), { inStock: nextStock });
@@ -708,6 +790,7 @@
     };
 
     window.deleteItem = async function (id) {
+      if (!isAdminUnlocked) return;
       if (!confirm("මෙම භාණ්ඩය මකන්නද?")) return;
       if (isCloudReady) {
         await deleteDoc(doc(itemsCol, id));
@@ -739,6 +822,7 @@
       document.getElementById(id).classList.remove("open");
     };
 
+    initAdminState();
     renderItems();
   </script>
 </body>
