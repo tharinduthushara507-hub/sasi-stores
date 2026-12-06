@@ -268,6 +268,43 @@
       background: #f8fafc;
     }
 
+    /* Cart Quantity Controls */
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cart-qty-btn {
+      padding: 4px 10px;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .cart-qty-btn:hover { background: #cbd5e1; }
+    .cart-del-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-left: 8px;
+      cursor: pointer;
+    }
+    .cart-del-btn:hover { background: #fecaca; }
+
     @media (max-width: 600px) {
       .brand h1 { font-size: 1.32rem; }
       header { padding: 16px 14px; }
@@ -546,7 +583,6 @@
       const cat = document.getElementById("categoryFilter").value;
       const grid = document.getElementById("itemsGrid");
 
-      // Grocery පිටුව සඳහා Grocery අයිතම පමණක් පෙන්නන්න
       const filtered = items.filter(it => {
         const matchCat = cat === "All" || it.category === cat || it.category === "Grocery";
         const matchQ = !q || (it.name || "").toLowerCase().includes(q) || (it.category || "").toLowerCase().includes(q);
@@ -591,6 +627,22 @@
       updateCartBar();
     };
 
+    window.changeQuantity = function(id, delta) {
+      if (!cart[id]) return;
+      cart[id] += delta;
+      if (cart[id] <= 0) {
+        delete cart[id];
+      }
+      updateCartBar();
+      renderCartModalContent();
+    };
+
+    window.removeFromCart = function(id) {
+      delete cart[id];
+      updateCartBar();
+      renderCartModalContent();
+    };
+
     function updateCartBar() {
       let qty = 0, total = 0;
       for (const [id, c] of Object.entries(cart)) {
@@ -605,6 +657,11 @@
     }
 
     window.openCartModal = function () {
+      renderCartModalContent();
+      document.getElementById("cartModal").classList.add("open");
+    };
+
+    function renderCartModalContent() {
       const list = document.getElementById("cartItemsList");
       const entries = Object.entries(cart).filter(([_, c]) => c > 0);
       if (entries.length === 0) {
@@ -616,14 +673,23 @@
           if (!item) return "";
           const sub = Number(item.price || 0) * c;
           total += sub;
-          return `<div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-            <span><strong>${item.name}</strong> × ${c}</span>
-            <span>Rs. ${sub.toFixed(2)}</span>
-          </div>`;
-        }).join("") + `<div style="text-align:right; font-weight:800; margin-top:8px;">Total: Rs. ${total.toFixed(2)}</div>`;
+          return `
+            <div class="cart-item-row">
+              <div>
+                <strong>${item.name}</strong><br>
+                <span style="font-size:0.8rem; color:var(--muted);">${item.unit || '1 pc'} • Rs. ${Number(item.price || 0).toFixed(2)} each</span>
+              </div>
+              <div class="cart-item-controls">
+                <button class="cart-qty-btn" onclick="changeQuantity('${id}', -1)">−</button>
+                <strong style="margin: 0 8px;">${c}</strong>
+                <button class="cart-qty-btn" onclick="changeQuantity('${id}', 1)">+</button>
+                <button class="cart-del-btn" onclick="removeFromCart('${id}')">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join("") + `<div style="text-align:right; font-weight:800; margin-top:12px; font-size:1.1rem;">Total: Rs. ${total.toFixed(2)}</div>`;
       }
-      document.getElementById("cartModal").classList.add("open");
-    };
+    }
 
     window.placeOrder = async function (viaWhatsApp) {
       const entries = Object.entries(cart).filter(([_, c]) => c > 0);
