@@ -235,6 +235,9 @@
       padding: 20px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
+    .modal-sm {
+      max-width: 390px;
+    }
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -268,6 +271,59 @@
       background: #f8fafc;
     }
 
+    /* Quick Quantity Popup Controls */
+    .qty-picker-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .qty-step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .qty-step-btn:hover { background: #cbd5e1; }
+    .qty-input-field {
+      width: 95px;
+      text-align: center;
+      padding: 8px 10px;
+      border: 2px solid var(--primary-light);
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .preset-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .preset-pill {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .preset-pill:hover {
+      background: #dcfce7;
+      border-color: var(--primary-light);
+      color: var(--primary);
+    }
+
     /* Cart Quantity Controls */
     .cart-item-row {
       display: flex;
@@ -276,11 +332,13 @@
       margin-bottom: 12px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
+      gap: 8px;
     }
     .cart-item-controls {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .cart-qty-btn {
       padding: 4px 10px;
@@ -300,7 +358,7 @@
       border-radius: 6px;
       font-size: 0.8rem;
       font-weight: 600;
-      margin-left: 8px;
+      margin-left: 4px;
       cursor: pointer;
     }
     .cart-del-btn:hover { background: #fecaca; }
@@ -357,6 +415,40 @@
         <span>Total: <strong>Rs. <span id="cartTotal">0.00</span></strong></span>
       </div>
       <button class="btn-accent" onclick="openCartModal()">View Cart & Order</button>
+    </div>
+  </div>
+
+  <!-- Quick Quantity Popup Modal -->
+  <div id="qtyModal" class="modal-backdrop">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="qtyModalTitle">ප්‍රමාණය තෝරන්න</h3>
+        <button class="btn-sm btn-dark" onclick="closeModal('qtyModal')">✕</button>
+      </div>
+      <p id="qtyModalSub" style="font-size:0.85rem; color:var(--muted); margin-bottom:8px;"></p>
+
+      <div class="preset-pills" id="qtyPresets">
+        <button type="button" class="preset-pill" onclick="setQuickQty(0.25)">250g (0.25)</button>
+        <button type="button" class="preset-pill" onclick="setQuickQty(0.5)">500g (0.5)</button>
+        <button type="button" class="preset-pill" onclick="setQuickQty(1)">1</button>
+        <button type="button" class="preset-pill" onclick="setQuickQty(2)">2</button>
+        <button type="button" class="preset-pill" onclick="setQuickQty(5)">5</button>
+      </div>
+
+      <div class="qty-picker-box">
+        <button type="button" class="qty-step-btn" onclick="stepQuickQty(-1)">−</button>
+        <input type="number" id="quickQtyInput" class="qty-input-field" value="1" min="0.05" step="0.25" oninput="updateQuickSubtotal()" />
+        <button type="button" class="qty-step-btn" onclick="stepQuickQty(1)">+</button>
+      </div>
+
+      <div style="text-align:center; font-weight:800; color:var(--primary); margin-bottom:14px;">
+        Subtotal: Rs. <span id="quickSubtotal">0.00</span>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-dark" style="flex:1;" onclick="closeModal('qtyModal')">Cancel</button>
+        <button type="button" class="btn-primary" style="flex:2;" onclick="confirmAddWithQty()">✓ Add to Cart</button>
+      </div>
     </div>
   </div>
 
@@ -499,11 +591,16 @@
     let items = [...defaultItems];
     let orders = [];
     let cart = {};
+    let activeQtyItemId = null;
     let isCloudReady = false;
     let isAdminUnlocked = false;
 
     const itemsCol = collection(db, "sasi_stores_items");
     const ordersCol = collection(db, "sasi_stores_orders");
+
+    function roundQty(val) {
+      return Math.round(Number(val) * 1000) / 1000;
+    }
 
     function applyAdminVisibility() {
       const actions = document.getElementById("adminHeaderActions");
@@ -612,7 +709,7 @@
             <div>
               ${it.inStock !== false
                 ? `<div class="item-price">Rs. ${Number(it.price || 0).toFixed(2)}</div>
-                   <button class="btn-primary btn-sm" style="width:100%;" onclick="addToCart('${it.id}')">+ Add to Cart</button>`
+                   <button class="btn-primary btn-sm" style="width:100%;" onclick="openQtyModal('${it.id}')">+ Add to Cart</button>`
                 : `<div class="out-badge">Out of Stock</div>
                    <button class="btn-sm btn-dark" style="width:100%; opacity:0.5;" disabled>Unavailable</button>`
               }
@@ -622,22 +719,66 @@
       }).join("");
     };
 
-    window.addToCart = function (id) {
-      cart[id] = (cart[id] || 0) + 1;
-      updateCartBar();
+    window.openQtyModal = function (id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      activeQtyItemId = id;
+      const existing = cart[id] || 1;
+      document.getElementById("qtyModalTitle").textContent = item.name;
+      document.getElementById("qtyModalSub").textContent = `Unit: ${item.unit || "1 pc"} • Price: Rs. ${Number(item.price || 0).toFixed(2)}`;
+      document.getElementById("quickQtyInput").value = existing;
+      updateQuickSubtotal();
+      document.getElementById("qtyModal").classList.add("open");
     };
 
-    window.changeQuantity = function(id, delta) {
+    window.setQuickQty = function (val) {
+      document.getElementById("quickQtyInput").value = val;
+      updateQuickSubtotal();
+    };
+
+    window.stepQuickQty = function (delta) {
+      const input = document.getElementById("quickQtyInput");
+      const current = parseFloat(input.value) || 0;
+      const step = current < 1 ? 0.25 : 1;
+      const next = roundQty(Math.max(0.25, current + delta * step));
+      input.value = next;
+      updateQuickSubtotal();
+    };
+
+    window.updateQuickSubtotal = function () {
+      const item = items.find(i => i.id === activeQtyItemId);
+      const qty = parseFloat(document.getElementById("quickQtyInput").value) || 0;
+      const price = Number(item?.price || 0);
+      document.getElementById("quickSubtotal").textContent = (qty * price).toFixed(2);
+    };
+
+    window.confirmAddWithQty = function () {
+      if (!activeQtyItemId) return;
+      const qty = roundQty(parseFloat(document.getElementById("quickQtyInput").value));
+      if (isNaN(qty) || qty <= 0) {
+        return alert("කරුණාකර නිවැරදි ප්‍රමාණයක් ඇතුළත් කරන්න.");
+      }
+      cart[activeQtyItemId] = roundQty((cart[activeQtyItemId] || 0) + qty);
+      updateCartBar();
+      closeModal("qtyModal");
+      activeQtyItemId = null;
+    };
+
+    window.changeQuantity = function (id, delta) {
       if (!cart[id]) return;
-      cart[id] += delta;
-      if (cart[id] <= 0) {
+      const current = parseFloat(cart[id]) || 0;
+      const step = current <= 1 ? 0.25 : 1;
+      const next = roundQty(current + delta * step);
+      if (next <= 0) {
         delete cart[id];
+      } else {
+        cart[id] = next;
       }
       updateCartBar();
       renderCartModalContent();
     };
 
-    window.removeFromCart = function(id) {
+    window.removeFromCart = function (id) {
       delete cart[id];
       updateCartBar();
       renderCartModalContent();
@@ -648,8 +789,8 @@
       for (const [id, c] of Object.entries(cart)) {
         const item = items.find(i => i.id === id);
         if (item && c > 0) {
-          qty += c;
-          total += Number(item.price || 0) * c;
+          qty += 1;
+          total += Number(item.price || 0) * Number(c);
         }
       }
       document.getElementById("cartQty").textContent = qty;
@@ -671,17 +812,17 @@
         list.innerHTML = entries.map(([id, c]) => {
           const item = items.find(i => i.id === id);
           if (!item) return "";
-          const sub = Number(item.price || 0) * c;
+          const sub = Number(item.price || 0) * Number(c);
           total += sub;
           return `
             <div class="cart-item-row">
               <div>
                 <strong>${item.name}</strong><br>
-                <span style="font-size:0.8rem; color:var(--muted);">${item.unit || '1 pc'} • Rs. ${Number(item.price || 0).toFixed(2)} each</span>
+                <span style="font-size:0.8rem; color:var(--muted);">${item.unit || '1 pc'} • Rs. ${Number(item.price || 0).toFixed(2)} each • <strong>Rs. ${sub.toFixed(2)}</strong></span>
               </div>
               <div class="cart-item-controls">
                 <button class="cart-qty-btn" onclick="changeQuantity('${id}', -1)">−</button>
-                <strong style="margin: 0 8px;">${c}</strong>
+                <strong style="margin: 0 6px;">${c}</strong>
                 <button class="cart-qty-btn" onclick="changeQuantity('${id}', 1)">+</button>
                 <button class="cart-del-btn" onclick="removeFromCart('${id}')">Delete</button>
               </div>
@@ -704,9 +845,9 @@
       for (const [id, c] of entries) {
         const item = items.find(i => i.id === id);
         if (item) {
-          const sub = Number(item.price || 0) * c;
+          const sub = Number(item.price || 0) * Number(c);
           total += sub;
-          orderLines.push(`${item.name} x${c} (Rs.${sub})`);
+          orderLines.push(`${item.name} x${c} (Rs.${sub.toFixed(2)})`);
         }
       }
 
