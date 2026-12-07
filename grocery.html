@@ -120,7 +120,7 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .controls input, .controls select {
       padding: 10px 12px;
@@ -131,6 +131,39 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
     .controls input { flex: 1; min-width: 200px; }
+
+    /* Sub-category Quick Filter Pills */
+    .subcat-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .subcat-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .subcat-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .subcat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .grid {
       display: grid;
@@ -392,12 +425,23 @@
       <span id="totalItemsBadge">0 Items</span>
     </div>
 
+    <!-- Search & Category Main -->
     <div class="controls">
       <input type="text" id="searchInput" placeholder="භාණ්ඩ සොයන්න (උදා: සීනි, සහල්, පරිප්පු)..." oninput="renderItems()" />
       <select id="categoryFilter" onchange="renderItems()">
         <option value="All">සියලුම වර්ග (All Categories)</option>
         <option value="Grocery">සිල්ලර බඩු (Grocery)</option>
       </select>
+    </div>
+
+    <!-- Sub-category Quick Filter Bar -->
+    <div class="subcat-bar" id="subcatBar">
+      <button type="button" class="subcat-btn active" onclick="setSubCategory('All')">සියල්ල (All)</button>
+      <button type="button" class="subcat-btn" onclick="setSubCategory('කුලුබඩු')">කුලුබඩු</button>
+      <button type="button" class="subcat-btn" onclick="setSubCategory('බිස්කට්')">බිස්කට්</button>
+      <button type="button" class="subcat-btn" onclick="setSubCategory('ශනික ආහාර')">ශනික ආහාර</button>
+      <button type="button" class="subcat-btn" onclick="setSubCategory('බේකරි අයිතම')">බේකරි අයිතම</button>
+      <button type="button" class="subcat-btn" onclick="setSubCategory('කිරිපිටි')">කිරිපිටි</button>
     </div>
 
     <div id="itemsGrid" class="grid"></div>
@@ -414,7 +458,7 @@
         <strong>Cart: <span id="cartQty">0</span> items</strong> •
         <span>Total: <strong>Rs. <span id="cartTotal">0.00</span></strong></span>
       </div>
-      <button class="btn-accent" onclick="openCartModal()">View Cart & Order</button>
+      <button type="button" class="btn-accent" onclick="openCartModal()">View Cart & Order</button>
     </div>
   </div>
 
@@ -423,7 +467,7 @@
     <div class="modal modal-sm">
       <div class="modal-header">
         <h3 id="qtyModalTitle">ප්‍රමාණය තෝරන්න</h3>
-        <button class="btn-sm btn-dark" onclick="closeModal('qtyModal')">✕</button>
+        <button type="button" class="btn-sm btn-dark" onclick="closeModal('qtyModal')">✕</button>
       </div>
       <p id="qtyModalSub" style="font-size:0.85rem; color:var(--muted); margin-bottom:8px;"></p>
 
@@ -457,7 +501,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3>🛍️ ඔබේ Cart එක (Order Summary)</h3>
-        <button class="btn-sm btn-dark" onclick="closeModal('cartModal')">✕</button>
+        <button type="button" class="btn-sm btn-dark" onclick="closeModal('cartModal')">✕</button>
       </div>
       <div id="cartItemsList"></div>
       <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
@@ -476,8 +520,8 @@
         <input type="text" id="custNote" placeholder="Ruppe / Nildandahinna ලිපිනය හෝ විස්තර" />
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-        <button class="btn-primary" onclick="placeOrder(false)">✅ Place Online Order</button>
-        <button class="btn-accent" onclick="placeOrder(true)">📲 Order via WhatsApp (0701519332)</button>
+        <button type="button" class="btn-primary" onclick="placeOrder(false)">✅ Place Online Order</button>
+        <button type="button" class="btn-accent" onclick="placeOrder(true)">📲 Order via WhatsApp (0701519332)</button>
       </div>
     </div>
   </div>
@@ -487,7 +531,7 @@
     <div class="modal">
       <div class="modal-header">
         <h3>📋 ලැබුණු ඇණවුම් (Customer Orders)</h3>
-        <button class="btn-sm btn-dark" onclick="closeModal('ordersModal')">✕</button>
+        <button type="button" class="btn-sm btn-dark" onclick="closeModal('ordersModal')">✕</button>
       </div>
       <div id="ordersList"></div>
     </div>
@@ -498,18 +542,29 @@
     <div class="modal">
       <div class="modal-header">
         <h3>⚙️ Manage Shop (Inventory & Pricing)</h3>
-        <button class="btn-sm btn-dark" onclick="closeModal('adminModal')">✕</button>
+        <button type="button" class="btn-sm btn-dark" onclick="closeModal('adminModal')">✕</button>
       </div>
 
       <div class="form-grid">
         <div class="form-group">
           <label>භාණ්ඩයේ නම (Item Name)</label>
-          <input type="text" id="newName" placeholder="උදා: සුදු සීනි 1kg" />
+          <input type="text" id="newName" placeholder="උදා: මිරිස් කුඩු 250g" />
         </div>
         <div class="form-group">
           <label>වර්ගය (Category)</label>
           <select id="newCategory">
             <option value="Grocery">Grocery</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>උප වර්ගය (Sub-category)</label>
+          <select id="newSubCat">
+            <option value="">-- තෝරන්න --</option>
+            <option value="කුලුබඩු">කුලුබඩු</option>
+            <option value="බිස්කට්">බිස්කට්</option>
+            <option value="ශනික ආහාර">ශනික ආහාර</option>
+            <option value="බේකරි අයිතම">බේකරි අයිතම</option>
+            <option value="කිරිපිටි">කිරිපිටි</option>
           </select>
         </div>
         <div class="form-group">
@@ -522,16 +577,17 @@
         </div>
         <div class="form-group">
           <label>Photo Path (Optional)</label>
-          <input type="text" id="newImage" placeholder="images/sugar.jpg" />
+          <input type="text" id="newImage" placeholder="images/item.jpg" />
         </div>
       </div>
-      <button class="btn-primary" onclick="addNewItem()">➕ Add Item to Live Shop</button>
+      <button type="button" class="btn-primary" onclick="addNewItem()">➕ Add Item to Live Shop</button>
 
       <h4 style="margin-top:20px;">📦 දැනට තියෙන භාණ්ඩ සහ මිල ගණන්</h4>
       <table>
         <thead>
           <tr>
             <th>Item</th>
+            <th>Sub-cat</th>
             <th>Price (Rs.)</th>
             <th>Stock</th>
             <th>Actions</th>
@@ -568,30 +624,21 @@
       `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="#e2e8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="16" font-weight="bold">Sasi Stores</text></svg>`
     );
 
-    const itemImageMap = {
-      "සම්බා සහල් (Samba Rice)": "images/samba.jpg",
-      "b lunu": "images/b-lunu.jpg",
-      "sudu lunu": "images/sudu-lunu.jpg",
-      "bollu": "images/bollu.jpg",
-      "kukula": "images/kukula.jpg",
-      "mas": "images/mas.jpg",
-      "the kudu": "images/the-kudu.jpg",
-      "miris kudu": "images/miris-kudu.jpg",
-      "pol": "images/pol.jpg"
-    };
+    const itemImageMap = {};
 
     const defaultItems = [
-      { id: "item-1", name: "සම්බා සහල් (Samba Rice)", category: "Grocery", price: 230, unit: "1 kg", inStock: true, image: "images/samba.jpg" },
-      { id: "item-2", name: "සුදු සීනි (White Sugar)", category: "Grocery", price: 265, unit: "1 kg", inStock: true, image: "" },
-      { id: "item-3", name: "මයිසූර් පරිප්පු (Dhal)", category: "Grocery", price: 320, unit: "1 kg", inStock: true, image: "" },
-      { id: "item-4", name: "CR Book (පිටු 160)", category: "School", price: 380, unit: "1 pc", inStock: true, image: "" },
-      { id: "item-5", name: "PVC Pipe 1 inch", category: "Hardware", price: 450, unit: "1 length", inStock: true, image: "" }
+      { id: "item-1", name: "මිරිස් කුඩු (Chilli Powder)", category: "Grocery", subCategory: "කුලුබඩු", price: 290, unit: "250g", inStock: true, image: "" },
+      { id: "item-2", name: "Marie Biscuits 400g", category: "Grocery", subCategory: "බිස්කට්", price: 210, unit: "1 pkt", inStock: true, image: "" },
+      { id: "item-3", name: "Instant Noodles Packet", category: "Grocery", subCategory: "ශනික ආහාර", price: 180, unit: "1 pkt", inStock: true, image: "" },
+      { id: "item-4", name: "Chopped Bread (පාන්)", category: "Grocery", subCategory: "බේකරි අයිතම", price: 220, unit: "1 loaf", inStock: true, image: "" },
+      { id: "item-5", name: "Milk Powder 400g", category: "Grocery", subCategory: "කිරිපිටි", price: 1150, unit: "1 pkt", inStock: true, image: "" }
     ];
 
     let items = [...defaultItems];
     let orders = [];
     let cart = {};
     let activeQtyItemId = null;
+    let currentSubCategory = "All";
     let isCloudReady = false;
     let isAdminUnlocked = false;
 
@@ -644,6 +691,18 @@
       applyAdminVisibility();
     };
 
+    window.setSubCategory = function (subCat) {
+      currentSubCategory = subCat;
+      document.querySelectorAll(".subcat-btn").forEach(btn => {
+        btn.classList.remove("active");
+        const label = btn.textContent.trim();
+        if (label === subCat || (subCat === "All" && label.startsWith("සියල්ල"))) {
+          btn.classList.add("active");
+        }
+      });
+      renderItems();
+    };
+
     signInAnonymously(auth).catch((err) => {
       console.error("Auth error:", err);
       document.getElementById("syncStatusText").textContent = "⚠️ Local Mode (Firebase Auth පරීක්ෂා කරන්න)";
@@ -682,8 +741,9 @@
 
       const filtered = items.filter(it => {
         const matchCat = cat === "All" || it.category === cat || it.category === "Grocery";
-        const matchQ = !q || (it.name || "").toLowerCase().includes(q) || (it.category || "").toLowerCase().includes(q);
-        return matchCat && matchQ;
+        const matchSub = currentSubCategory === "All" || (it.subCategory || "").trim() === currentSubCategory;
+        const matchQ = !q || (it.name || "").toLowerCase().includes(q) || (it.category || "").toLowerCase().includes(q) || (it.subCategory || "").toLowerCase().includes(q);
+        return matchCat && matchSub && matchQ;
       });
 
       document.getElementById("totalItemsBadge").textContent = `${filtered.length} Items`;
@@ -702,16 +762,16 @@
           <div class="card">
             <div>
               <img src="${imgSrc}" alt="${it.name || 'Item'}" class="item-img" onerror="if(this.src!=='${PLACEHOLDER_IMG}'){this.src='${PLACEHOLDER_IMG}';}" />
-              <span class="cat-tag">${it.category || "Grocery"}</span>
+              <span class="cat-tag">${it.subCategory || it.category || "Grocery"}</span>
               <div class="item-name">${it.name || ""}</div>
               <div class="item-unit">${it.unit || "1 pc"}</div>
             </div>
             <div>
               ${it.inStock !== false
                 ? `<div class="item-price">Rs. ${Number(it.price || 0).toFixed(2)}</div>
-                   <button class="btn-primary btn-sm" style="width:100%;" onclick="openQtyModal('${it.id}')">+ Add to Cart</button>`
+                   <button type="button" class="btn-primary btn-sm" style="width:100%;" onclick="openQtyModal('${it.id}')">+ Add to Cart</button>`
                 : `<div class="out-badge">Out of Stock</div>
-                   <button class="btn-sm btn-dark" style="width:100%; opacity:0.5;" disabled>Unavailable</button>`
+                   <button type="button" class="btn-sm btn-dark" style="width:100%; opacity:0.5;" disabled>Unavailable</button>`
               }
             </div>
           </div>
@@ -821,10 +881,10 @@
                 <span style="font-size:0.8rem; color:var(--muted);">${item.unit || '1 pc'} • Rs. ${Number(item.price || 0).toFixed(2)} each • <strong>Rs. ${sub.toFixed(2)}</strong></span>
               </div>
               <div class="cart-item-controls">
-                <button class="cart-qty-btn" onclick="changeQuantity('${id}', -1)">−</button>
+                <button type="button" class="cart-qty-btn" onclick="changeQuantity('${id}', -1)">−</button>
                 <strong style="margin: 0 6px;">${c}</strong>
-                <button class="cart-qty-btn" onclick="changeQuantity('${id}', 1)">+</button>
-                <button class="cart-del-btn" onclick="removeFromCart('${id}')">Delete</button>
+                <button type="button" class="cart-qty-btn" onclick="changeQuantity('${id}', 1)">+</button>
+                <button type="button" class="cart-del-btn" onclick="removeFromCart('${id}')">Delete</button>
               </div>
             </div>
           `;
@@ -923,6 +983,7 @@
       if (!isAdminUnlocked) return;
       const name = document.getElementById("newName").value.trim();
       const category = "Grocery";
+      const subCategory = document.getElementById("newSubCat").value.trim();
       const price = parseFloat(document.getElementById("newPrice").value);
       const unit = document.getElementById("newUnit").value.trim() || "1 pc";
       const imageInput = document.getElementById("newImage");
@@ -932,7 +993,7 @@
       }
 
       const id = "item-" + Date.now();
-      const newItem = { id, name, category, price, unit, inStock: true, image };
+      const newItem = { id, name, category, subCategory, price, unit, inStock: true, image };
 
       try {
         if (isCloudReady) {
@@ -945,6 +1006,7 @@
         document.getElementById("newName").value = "";
         document.getElementById("newPrice").value = "";
         document.getElementById("newUnit").value = "";
+        document.getElementById("newSubCat").value = "";
         if (imageInput) imageInput.value = "";
         alert("✅ අලුත් භාණ්ඩය සාර්ථකව එකතු කරන ලදී!");
       } catch (err) {
@@ -971,7 +1033,7 @@
 
     window.updateImage = async function (id, currentImage) {
       if (!isAdminUnlocked) return;
-      const val = prompt("Photo path එක ඇතුළත් කරන්න (උදා: images/sugar.jpg):", currentImage || "");
+      const val = prompt("Photo path එක ඇතුළත් කරන්න:", currentImage || "");
       if (val !== null) {
         if (isCloudReady) {
           await updateDoc(doc(itemsCol, id), { image: val.trim() });
@@ -1014,13 +1076,14 @@
       tbody.innerHTML = items.map(it => `
         <tr>
           <td><strong>${it.name}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${it.unit || ""}</span></td>
+          <td>${it.subCategory || "-"}</td>
           <td>Rs. ${Number(it.price || 0).toFixed(2)}</td>
           <td>${it.inStock !== false ? "In Stock" : "Out"}</td>
           <td style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="btn-sm btn-accent" onclick="updatePrice('${it.id}', ${it.price || 0})">Price</button>
-            <button class="btn-sm btn-primary" onclick="updateImage('${it.id}', '${(it.image || "").replace(/'/g, "\\'")}')">Photo</button>
-            <button class="btn-sm btn-dark" onclick="toggleStock('${it.id}', ${it.inStock !== false})">Stock</button>
-            <button class="btn-sm btn-danger" onclick="deleteItem('${it.id}')">Del</button>
+            <button type="button" class="btn-sm btn-accent" onclick="updatePrice('${it.id}', ${it.price || 0})">Price</button>
+            <button type="button" class="btn-sm btn-primary" onclick="updateImage('${it.id}', '${(it.image || "").replace(/'/g, "\\'")}')">Photo</button>
+            <button type="button" class="btn-sm btn-dark" onclick="toggleStock('${it.id}', ${it.inStock !== false})">Stock</button>
+            <button type="button" class="btn-sm btn-danger" onclick="deleteItem('${it.id}')">Del</button>
           </td>
         </tr>
       `).join("");
