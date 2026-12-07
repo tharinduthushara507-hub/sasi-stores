@@ -987,4 +987,114 @@
       const price = parseFloat(document.getElementById("newPrice").value);
       const unit = document.getElementById("newUnit").value.trim() || "1 pc";
       const imageInput = document.getElementById("newImage");
-      const
+      const image = imageInput ? imageInput.value.trim() : "";
+      if (!name || isNaN(price)) {
+        return alert("භාණ්ඩයේ නම සහ මිල (Rs.) නිවැරදිව ඇතුළත් කරන්න.");
+      }
+
+      const id = "item-" + Date.now();
+      const newItem = { id, name, category, subCategory, price, unit, inStock: true, image };
+
+      try {
+        if (isCloudReady) {
+          await setDoc(doc(itemsCol, id), newItem);
+        } else {
+          items.push(newItem);
+          renderItems();
+          renderAdminTable();
+        }
+        document.getElementById("newName").value = "";
+        document.getElementById("newPrice").value = "";
+        document.getElementById("newUnit").value = "";
+        document.getElementById("newSubCat").value = "";
+        if (imageInput) imageInput.value = "";
+        alert("✅ අලුත් භාණ්ඩය සාර්ථකව එකතු කරන ලදී!");
+      } catch (err) {
+        console.error("Add item error:", err);
+        alert("❌ භාණ්ඩය එකතු කිරීමට නොහැකි විය: " + err.message);
+      }
+    };
+
+    window.updatePrice = async function (id, currentPrice) {
+      if (!isAdminUnlocked) return;
+      const val = prompt("නව මිල (Rs.) ඇතුළත් කරන්න:", currentPrice);
+      const num = parseFloat(val);
+      if (val !== null && !isNaN(num)) {
+        if (isCloudReady) {
+          await updateDoc(doc(itemsCol, id), { price: num });
+        } else {
+          const it = items.find(x => x.id === id);
+          if (it) it.price = num;
+          renderItems();
+          renderAdminTable();
+        }
+      }
+    };
+
+    window.updateImage = async function (id, currentImage) {
+      if (!isAdminUnlocked) return;
+      const val = prompt("Photo path එක ඇතුළත් කරන්න:", currentImage || "");
+      if (val !== null) {
+        if (isCloudReady) {
+          await updateDoc(doc(itemsCol, id), { image: val.trim() });
+        } else {
+          const it = items.find(x => x.id === id);
+          if (it) it.image = val.trim();
+          renderItems();
+          renderAdminTable();
+        }
+      }
+    };
+
+    window.toggleStock = async function (id, currentStock) {
+      if (!isAdminUnlocked) return;
+      const nextStock = !(currentStock !== false);
+      if (isCloudReady) {
+        await updateDoc(doc(itemsCol, id), { inStock: nextStock });
+      } else {
+        const it = items.find(x => x.id === id);
+        if (it) it.inStock = nextStock;
+        renderItems();
+        renderAdminTable();
+      }
+    };
+
+    window.deleteItem = async function (id) {
+      if (!isAdminUnlocked) return;
+      if (!confirm("මෙම භාණ්ඩය මකන්නද?")) return;
+      if (isCloudReady) {
+        await deleteDoc(doc(itemsCol, id));
+      } else {
+        items = items.filter(x => x.id !== id);
+        renderItems();
+        renderAdminTable();
+      }
+    };
+
+    function renderAdminTable() {
+      const tbody = document.getElementById("adminItemsTable");
+      tbody.innerHTML = items.map(it => `
+        <tr>
+          <td><strong>${it.name}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${it.unit || ""}</span></td>
+          <td>${it.subCategory || "-"}</td>
+          <td>Rs. ${Number(it.price || 0).toFixed(2)}</td>
+          <td>${it.inStock !== false ? "In Stock" : "Out"}</td>
+          <td style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm btn-accent" onclick="updatePrice('${it.id}', ${it.price || 0})">Price</button>
+            <button type="button" class="btn-sm btn-primary" onclick="updateImage('${it.id}', '${(it.image || "").replace(/'/g, "\\'")}')">Photo</button>
+            <button type="button" class="btn-sm btn-dark" onclick="toggleStock('${it.id}', ${it.inStock !== false})">Stock</button>
+            <button type="button" class="btn-sm btn-danger" onclick="deleteItem('${it.id}')">Del</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove("open");
+    };
+
+    initAdminState();
+    renderItems();
+  </script>
+</body>
+</html>
