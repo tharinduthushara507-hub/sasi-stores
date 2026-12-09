@@ -429,8 +429,8 @@
     <div class="controls">
       <input type="text" id="searchInput" placeholder="භාණ්ඩ සොයන්න (උදා: සීනි, සහල්, පරිප්පු)..." oninput="renderItems()" />
       <select id="categoryFilter" onchange="renderItems()">
-        <option value="All">සියලුම වර්ග (All Categories)</option>
         <option value="Grocery">සිල්ලර බඩු (Grocery)</option>
+        <option value="All">සියලුම වර්ග (All Categories)</option>
       </select>
     </div>
 
@@ -740,10 +740,23 @@
       const grid = document.getElementById("itemsGrid");
 
       const filtered = items.filter(it => {
-        const matchCat = cat === "All" || it.category === cat || it.category === "Grocery";
-        const matchSub = currentSubCategory === "All" || (it.subCategory || "").trim() === currentSubCategory;
-        const matchQ = !q || (it.name || "").toLowerCase().includes(q) || (it.category || "").toLowerCase().includes(q) || (it.subCategory || "").toLowerCase().includes(q);
-        return matchCat && matchSub && matchQ;
+        const itemCat = (it.category || "").trim();
+        const isGroceryItem = itemCat.toLowerCase() === "grocery" || itemCat === "සිල්ලර බඩු";
+
+        // "අත්‍යවශ්‍ය ද්‍රව්‍ය" (All) හිදී සිල්ලර බඩු (Grocery) පමණක් පෙන්වයි
+        if (currentSubCategory === "All") {
+          if (!isGroceryItem) return false;
+        } else {
+          if ((it.subCategory || "").trim() !== currentSubCategory) return false;
+        }
+
+        const matchCat = cat === "All" || itemCat.toLowerCase() === cat.toLowerCase() || (cat === "Grocery" && isGroceryItem);
+        const matchQ = !q ||
+          (it.name || "").toLowerCase().includes(q) ||
+          itemCat.toLowerCase().includes(q) ||
+          (it.subCategory || "").toLowerCase().includes(q);
+
+        return matchCat && matchQ;
       });
 
       document.getElementById("totalItemsBadge").textContent = `${filtered.length} Items`;
