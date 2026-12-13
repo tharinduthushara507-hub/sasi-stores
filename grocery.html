@@ -560,6 +560,7 @@
           <label>උප වර්ගය (Sub-category)</label>
           <select id="newSubCat">
             <option value="">-- තෝරන්න --</option>
+            <option value="අත්‍යවශ්‍ය">අත්‍යවශ්‍ය</option>
             <option value="කුලුබඩු">කුලුබඩු</option>
             <option value="බිස්කට්">බිස්කට්</option>
             <option value="ශනික ආහාර">ශනික ආහාර</option>
@@ -627,11 +628,12 @@
     const itemImageMap = {};
 
     const defaultItems = [
-      { id: "item-1", name: "මිරිස් කුඩු (Chilli Powder)", category: "Grocery", subCategory: "කුලුබඩු", price: 290, unit: "250g", inStock: true, image: "" },
-      { id: "item-2", name: "Marie Biscuits 400g", category: "Grocery", subCategory: "බිස්කට්", price: 210, unit: "1 pkt", inStock: true, image: "" },
-      { id: "item-3", name: "Instant Noodles Packet", category: "Grocery", subCategory: "ශනික ආහාර", price: 180, unit: "1 pkt", inStock: true, image: "" },
-      { id: "item-4", name: "Chopped Bread (පාන්)", category: "Grocery", subCategory: "බේකරි අයිතම", price: 220, unit: "1 loaf", inStock: true, image: "" },
-      { id: "item-5", name: "Milk Powder 400g", category: "Grocery", subCategory: "කිරිපිටි", price: 1150, unit: "1 pkt", inStock: true, image: "" }
+      { id: "item-1", name: "සහල් (Samba Rice)", category: "Grocery", subCategory: "අත්‍යවශ්‍ය", price: 240, unit: "1 kg", inStock: true, image: "" },
+      { id: "item-2", name: "මිරිස් කුඩු (Chilli Powder)", category: "Grocery", subCategory: "කුලුබඩු", price: 290, unit: "250g", inStock: true, image: "" },
+      { id: "item-3", name: "Marie Biscuits 400g", category: "Grocery", subCategory: "බිස්කට්", price: 210, unit: "1 pkt", inStock: true, image: "" },
+      { id: "item-4", name: "Instant Noodles Packet", category: "Grocery", subCategory: "ශනික ආහාර", price: 180, unit: "1 pkt", inStock: true, image: "" },
+      { id: "item-5", name: "Chopped Bread (පාන්)", category: "Grocery", subCategory: "බේකරි අයිතම", price: 220, unit: "1 loaf", inStock: true, image: "" },
+      { id: "item-6", name: "Milk Powder 400g", category: "Grocery", subCategory: "කිරිපිටි", price: 1150, unit: "1 pkt", inStock: true, image: "" }
     ];
 
     let items = [...defaultItems];
@@ -742,19 +744,21 @@
       const filtered = items.filter(it => {
         const itemCat = (it.category || "").trim();
         const isGroceryItem = itemCat.toLowerCase() === "grocery" || itemCat === "සිල්ලර බඩු";
+        const subCat = (it.subCategory || "").trim();
+        const isEssentialSubCat = subCat === "අත්‍යවශ්‍ය" || subCat === "අත්‍යවශ්‍ය ද්‍රව්‍ය";
 
-        // "අත්‍යවශ්‍ය ද්‍රව්‍ය" (All) හිදී සිල්ලර බඩු (Grocery) පමණක් පෙන්වයි
+        // "අත්‍යවශ්‍ය ද්‍රව්‍ය" tab එකේදී subCategory එක "අත්‍යවශ්‍ය" (හෝ "අත්‍යවශ්‍ය ද්‍රව්‍ය") වන Grocery items පමණක් පෙන්වයි
         if (currentSubCategory === "All") {
-          if (!isGroceryItem) return false;
+          if (!isGroceryItem || !isEssentialSubCat) return false;
         } else {
-          if ((it.subCategory || "").trim() !== currentSubCategory) return false;
+          if (!isGroceryItem || subCat !== currentSubCategory) return false;
         }
 
         const matchCat = cat === "All" || itemCat.toLowerCase() === cat.toLowerCase() || (cat === "Grocery" && isGroceryItem);
         const matchQ = !q ||
           (it.name || "").toLowerCase().includes(q) ||
           itemCat.toLowerCase().includes(q) ||
-          (it.subCategory || "").toLowerCase().includes(q);
+          subCat.toLowerCase().includes(q);
 
         return matchCat && matchQ;
       });
@@ -762,7 +766,7 @@
       document.getElementById("totalItemsBadge").textContent = `${filtered.length} Items`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted);">ගැළපෙන භාණ්ඩ හමු නොවීය.</p>`;
+        grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted);">මෙම කොටස යටතේ භාණ්ඩ හමු නොවීය. Excel/Firestore හි <code>subCategory</code> ලෙස <strong>අත්‍යවශ්‍ය</strong> යොදා sync කරන්න.</p>`;
         return;
       }
 
