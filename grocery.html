@@ -583,7 +583,7 @@
       </div>
       <button type="button" class="btn-primary" onclick="addNewItem()">➕ Add Item to Live Shop</button>
 
-      <h4 style="margin-top:20px;">📦 දැනට තියෙන භාණ්ඩ සහ මිල ගණන්</h4>
+      <h4 style="margin-top:20px;">📦 Sub-category යටතේ ඇති භාණ්ඩ සහ මිල ගණන්</h4>
       <table>
         <thead>
           <tr>
@@ -747,7 +747,6 @@
         const subCat = (it.subCategory || "").trim();
         const isEssentialSubCat = subCat === "අත්‍යවශ්‍ය" || subCat === "අත්‍යවශ්‍ය ද්‍රව්‍ය";
 
-        // "අත්‍යවශ්‍ය ද්‍රව්‍ය" tab එකේදී subCategory එක "අත්‍යවශ්‍ය" (හෝ "අත්‍යවශ්‍ය ද්‍රව්‍ය") වන Grocery items පමණක් පෙන්වයි
         if (currentSubCategory === "All") {
           if (!isGroceryItem || !isEssentialSubCat) return false;
         } else {
@@ -1090,7 +1089,29 @@
 
     function renderAdminTable() {
       const tbody = document.getElementById("adminItemsTable");
-      tbody.innerHTML = items.map(it => `
+      const allowedSubCats = [
+        "අත්‍යවශ්‍ය",
+        "අත්‍යවශ්‍ය ද්‍රව්‍ය",
+        "කුලුබඩු",
+        "බිස්කට්",
+        "ශනික ආහාර",
+        "බේකරි අයිතම",
+        "කිරිපිටි"
+      ];
+
+      const filteredAdmin = items.filter(it => {
+        const itemCat = (it.category || "").trim().toLowerCase();
+        const isGrocery = itemCat === "grocery" || (it.category || "").trim() === "සිල්ලර බඩු";
+        const subCat = (it.subCategory || "").trim();
+        return isGrocery && allowedSubCats.includes(subCat);
+      });
+
+      if (filteredAdmin.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Sub-category යටතේ ඇති භාණ්ඩ හමු නොවීය.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredAdmin.map(it => `
         <tr>
           <td><strong>${it.name}</strong><br><span style="font-size:0.75rem; color:var(--muted);">${it.unit || ""}</span></td>
           <td>${it.subCategory || "-"}</td>
