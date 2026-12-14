@@ -46,70 +46,72 @@
     .hero-banner {
       background: linear-gradient(rgba(15, 63, 34, 0.85), rgba(15, 63, 34, 0.9)), url('images/bg.jpg') center/cover;
       color: #fff;
-      padding: 65px 20px;
+      padding: 50px 20px;
       text-align: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
     .hero-badge {
       display: inline-block;
       background: var(--accent);
       color: #111827;
       font-weight: 700;
-      font-size: 0.82rem;
-      padding: 5px 14px;
+      font-size: 0.78rem;
+      padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .hero-banner h1 {
-      font-size: 2.8rem;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
     .hero-banner .accent-text { color: var(--accent); }
     .hero-banner p {
-      font-size: 1.05rem;
+      font-size: 1rem;
       color: #e2e8f0;
-      max-width: 650px;
-      margin: 0 auto 14px;
-      line-height: 1.6;
+      max-width: 600px;
+      margin: 0 auto 10px;
+      line-height: 1.5;
     }
     .hero-contact {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: #bbf7d0;
       font-weight: 600;
     }
 
-    /* AdSense Slot Container */
+    /* Compact AdSense Slot Container */
     .ad-slot-container {
       max-width: 1050px;
       width: 95%;
-      margin: 16px auto;
-      padding: 10px;
+      margin: 8px auto;
+      padding: 4px 10px;
+      max-height: 80px;
+      overflow: hidden;
       text-align: center;
       background: #ffffff;
       border: 1px dashed #cbd5e1;
-      border-radius: 10px;
+      border-radius: 8px;
     }
 
     /* 5-Slide Auto Promotional Slider */
     .slider-container {
       max-width: 1050px;
       width: 95%;
-      margin: 10px auto 20px;
+      margin: 8px auto 16px;
     }
     .slider {
       background: var(--primary);
       color: #fff;
-      padding: 18px 20px;
+      padding: 14px 20px;
       border-radius: 12px;
       text-align: center;
-      font-size: 1.12rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      min-height: 68px;
+      min-height: 55px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.2);
+      box-shadow: 0 4px 10px rgba(20, 83, 45, 0.18);
       position: relative;
       overflow: hidden;
     }
@@ -118,8 +120,8 @@
       width: 100%;
       padding: 0 15px;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
     }
     .slide.active {
       opacity: 1;
@@ -130,49 +132,49 @@
     .main-container {
       max-width: 1050px;
       width: 95%;
-      margin: 10px auto 30px;
+      margin: 5px auto 25px;
       flex: 1;
     }
     .section-heading {
       text-align: center;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--primary);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .sections-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
     .sec-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 18px;
+      border-radius: 12px;
+      padding: 20px 16px;
       text-align: center;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .sec-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.1);
     }
-    .sec-icon { font-size: 2.5rem; margin-bottom: 12px; }
-    .sec-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
-    .sec-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+    .sec-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .sec-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .sec-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
     .sec-btn {
       display: inline-block;
       background: var(--primary-light);
       color: #fff;
       text-decoration: none;
-      padding: 10px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       transition: background 0.2s ease;
     }
     .sec-btn:hover { background: var(--primary); }
@@ -181,8 +183,8 @@
       background: #0f172a;
       color: #94a3b8;
       text-align: center;
-      padding: 18px;
-      font-size: 0.85rem;
+      padding: 14px;
+      font-size: 0.8rem;
       margin-top: auto;
     }
   </style>
@@ -203,9 +205,9 @@
     <div class="hero-contact">📞 ඇණවුම් සහ විමසීම් (WhatsApp): 070 151 9332</div>
   </header>
 
-  <!-- TOP AD SLOT (Google AdSense) -->
+  <!-- TOP AD SLOT (Compact) -->
   <div class="ad-slot-container">
-    <small style="color:var(--muted); font-size:0.7rem; display:block; margin-bottom:4px;">Advertisement</small>
+    <small style="color:var(--muted); font-size:0.65rem; display:block;">Advertisement</small>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-client="ca-pub-YOUR_ADSENSE_ID"
@@ -276,9 +278,9 @@
     </div>
   </main>
 
-  <!-- BOTTOM AD SLOT (Google AdSense) -->
+  <!-- BOTTOM AD SLOT (Compact) -->
   <div class="ad-slot-container">
-    <small style="color:var(--muted); font-size:0.7rem; display:block; margin-bottom:4px;">Advertisement</small>
+    <small style="color:var(--muted); font-size:0.65rem; display:block;">Advertisement</small>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-client="ca-pub-YOUR_ADSENSE_ID"
