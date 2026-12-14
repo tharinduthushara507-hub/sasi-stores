@@ -3,160 +3,316 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sasi Stores (සසි ස්ටෝර්ස්) | අංශ තෝරන්න</title>
+  <title>Sasi Stores | Ruppe, Nildandahinna</title>
   <style>
     :root {
       --primary: #14532d;
       --primary-light: #16a34a;
       --accent: #f59e0b;
-      --card: rgba(255, 255, 255, 0.96);
+      --bg: #f8fafc;
+      --card: #ffffff;
       --text: #0f172a;
-      --muted: #475569;
+      --muted: #64748b;
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
 
+    /* Text Loading Screen */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-brand { font-size: 2.8rem; font-weight: 800; letter-spacing: 2px; color: #fff; }
+    .loader-tag { font-size: 1.05rem; color: #86efac; margin-top: 8px; letter-spacing: 1px; }
+
     body {
-      background:
-        linear-gradient(rgba(240, 253, 244, 0.45), rgba(248, 250, 252, 0.55)),
-        url("images/bg.jpg") center / cover fixed no-repeat;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 40px;
+      display: flex;
+      flex-direction: column;
     }
 
-    header {
-      background: linear-gradient(125deg, rgba(15, 63, 34, 0.96), rgba(22, 101, 52, 0.92));
+    /* Professional Hero Header */
+    .hero-banner {
+      background: linear-gradient(rgba(15, 63, 34, 0.85), rgba(15, 63, 34, 0.9)), url('images/bg.jpg') center/cover;
       color: #fff;
-      padding: 24px 16px;
-      border-bottom: 3px solid var(--accent);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      padding: 65px 20px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
     }
-    .header-inner {
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-    .brand-badge {
+    .hero-badge {
       display: inline-block;
-      background: rgba(245, 158, 11, 0.22);
-      color: #fde68a;
-      border: 1px solid rgba(253, 230, 138, 0.45);
-      font-size: 0.75rem;
+      background: var(--accent);
+      color: #111827;
       font-weight: 700;
-      padding: 4px 10px;
+      font-size: 0.82rem;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 14px;
     }
-    header h1 { font-size: 1.7rem; font-weight: 800; }
-    header h1 span { color: #fbbf24; }
-    header p { font-size: 0.9rem; color: #ecfdf5; margin-top: 6px; }
-
-    .container {
-      max-width: 1000px;
-      margin: 28px auto;
-      padding: 0 16px;
+    .hero-banner h1 {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
     }
-    .section-title {
-      background: rgba(255, 255, 255, 0.92);
-      display: inline-block;
-      padding: 8px 14px;
-      border-radius: 10px;
+    .hero-banner .accent-text { color: var(--accent); }
+    .hero-banner p {
       font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      color: #e2e8f0;
+      max-width: 650px;
+      margin: 0 auto 14px;
+      line-height: 1.6;
+    }
+    .hero-contact {
+      font-size: 0.95rem;
+      color: #bbf7d0;
+      font-weight: 600;
     }
 
-    .dept-grid {
+    /* AdSense Slot Container */
+    .ad-slot-container {
+      max-width: 1050px;
+      width: 95%;
+      margin: 16px auto;
+      padding: 10px;
+      text-align: center;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+    }
+
+    /* 5-Slide Auto Promotional Slider */
+    .slider-container {
+      max-width: 1050px;
+      width: 95%;
+      margin: 10px auto 20px;
+    }
+    .slider {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 1.12rem;
+      font-weight: 600;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .slide {
+      position: absolute;
+      width: 100%;
+      padding: 0 15px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.7s ease-in-out, transform 0.7s ease-in-out;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Main Section Selection Grid */
+    .main-container {
+      max-width: 1050px;
+      width: 95%;
+      margin: 10px auto 30px;
+      flex: 1;
+    }
+    .section-heading {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 18px;
+    }
+    .sections-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px;
     }
-    .dept-card {
+    .sec-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
-      text-decoration: none;
-      color: var(--text);
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .dept-card:hover {
+    .sec-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(20, 83, 45, 0.16);
-      border-color: var(--primary-light);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
     }
-    .dept-icon { font-size: 2rem; }
-    .dept-card h2 { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
-    .dept-card p { font-size: 0.86rem; color: var(--muted); line-height: 1.45; }
-    .dept-open {
+    .sec-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .sec-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .sec-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+    .sec-btn {
       display: inline-block;
-      margin-top: 6px;
       background: var(--primary-light);
       color: #fff;
-      padding: 8px 12px;
+      text-decoration: none;
+      padding: 10px 16px;
       border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.2s ease;
+    }
+    .sec-btn:hover { background: var(--primary); }
+
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
       text-align: center;
+      padding: 18px;
+      font-size: 0.85rem;
+      margin-top: auto;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <span class="brand-badge">Ruppe, Nildandahinna • 7:00 AM – 8:30 PM</span>
-      <h1>🛒 Sasi Stores <span>(සසි ස්ටෝර්ස්)</span></h1>
-      <p>ඔබට අවශ්‍ය අංශය තෝරන්න — අලුත් Tab එකක විවෘත වේ • WhatsApp: 070 151 9332</p>
-    </div>
+
+  <!-- Text Loading Screen -->
+  <div id="loader">
+    <div class="loader-brand">Sasi Stores</div>
+    <div class="loader-tag">ඔබේ විශ්වාසනීය වෙළඳසැල</div>
+  </div>
+
+  <!-- Professional Hero Header -->
+  <header class="hero-banner">
+    <span class="hero-badge">විවෘත වේලාවන්: උදෑසන 7.00 - රාත්‍රී 8.30</span>
+    <h1>Sasi Stores <span class="accent-text">(සසි ස්ටෝර්ස්)</span></h1>
+    <p>රුප්පේ, නිල්දණ්ඩාහින්න - අත්‍යවශ්‍ය සිල්ලර බඩු, පාසල් උපකරණ, ෆැන්සි අයිතම සහ ෆොටෝ කොපි සේවාවන් එකම වහලක් යටින්.</p>
+    <div class="hero-contact">📞 ඇණවුම් සහ විමසීම් (WhatsApp): 070 151 9332</div>
   </header>
 
-  <main class="container">
-    <div class="section-title">📂 අංශ තෝරන්න (Select a Section)</div>
+  <!-- TOP AD SLOT (Google AdSense) -->
+  <div class="ad-slot-container">
+    <small style="color:var(--muted); font-size:0.7rem; display:block; margin-bottom:4px;">Advertisement</small>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-YOUR_ADSENSE_ID"
+         data-ad-slot="YOUR_TOP_SLOT_ID"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
 
-    <div class="dept-grid">
-      <a class="dept-card" href="grocery.html" target="_blank" rel="noopener noreferrer">
-        <div>
-          <div class="dept-icon">🌾</div>
-          <h2>1. Grocery (සිල්ලර බඩු)</h2>
-          <p>සහල්, සීනි, පරිප්පු, කුළුබඩු, තෙල් සහ දෛනික සිල්ලර භාණ්ඩ.</p>
-        </div>
-        <span class="dept-open">Open Grocery →</span>
-      </a>
+  <!-- 5-Slide Auto Promotional Banner -->
+  <div class="slider-container">
+    <div class="slider" id="promoSlider">
+      <div class="slide active">⚡ ෆොටෝ කොපි, කලර් ප්‍රින්ට් සහ ලැමිනේට් සේවාවන් ඇත.</div>
+      <div class="slide">🎒 පාසල් උපකරණ සඳහා විශේෂ දීමනා!</div>
+      <div class="slide">💳 ඊසි කෑෂ් (Ez Cash) පහසුකම් මෙහි ඇත.</div>
+      <div class="slide">🥦 නැවුම් එළවළු සහ පලතුරු දිනපතාම ඇත.</div>
+      <div class="slide">⏰ උදෑසන 7.00 සිට රාත්‍රී 8.30 දක්වා විවෘතයි.</div>
+    </div>
+  </div>
 
-      <a class="dept-card" href="fancy.html" target="_blank" rel="noopener noreferrer">
+  <!-- Main Section Selection -->
+  <main class="main-container">
+    <h2 class="section-heading">අංශය තෝරන්න (Select a Section)</h2>
+    <div class="sections-grid">
+      
+      <!-- 1. Grocery -->
+      <div class="sec-card">
         <div>
-          <div class="dept-icon">✨</div>
-          <h2>2. Fancy Items (ෆැන්සි බඩු)</h2>
-          <p>විසිතුරු භාණ්ඩ, ඇඳුම්/ආභරණ සහ තෑගි භාණ්ඩ.</p>
+          <div class="sec-icon">🛒</div>
+          <div class="sec-title">1. Grocery (සිල්ලර බඩු)</div>
+          <div class="sec-desc">සහල්, පරිප්පු, සීනි, කුළුබඩු, කිරිපිටි සහ සියලුම අත්‍යවශ්‍ය ආහාර ද්‍රව්‍ය.</div>
         </div>
-        <span class="dept-open">Open Fancy →</span>
-      </a>
+        <a href="grocery.html" class="sec-btn">Open Grocery →</a>
+      </div>
 
-      <a class="dept-card" href="school.html" target="_blank" rel="noopener noreferrer">
+      <!-- 2. Fancy Items -->
+      <div class="sec-card">
         <div>
-          <div class="dept-icon">📚</div>
-          <h2>3. School Supplies (පාසල් උපකරණ)</h2>
-          <p>පොත්, පෑන්, පැන්සල්, බෑග් සහ පාසල් අවශ්‍යතා.</p>
+          <div class="sec-icon">🎁</div>
+          <div class="sec-title">2. Fancy Items (ෆැන්සි)</div>
+          <div class="sec-desc">තෑගි භාණ්ඩ, විසිතුරු ද්‍රව්‍ය, ඇඳුම් පැළඳුම් සහ ගෘහ උපකරණ.</div>
         </div>
-        <span class="dept-open">Open School →</span>
-      </a>
+        <a href="fancy.html" class="sec-btn">Open Fancy →</a>
+      </div>
 
-      <a class="dept-card" href="photocopy.html" target="_blank" rel="noopener noreferrer">
+      <!-- 3. School Supplies -->
+      <div class="sec-card">
         <div>
-          <div class="dept-icon">🖨️</div>
-          <h2>4. Photocopy & Laminate</h2>
-          <p>ෆොටෝකොපි, ප්‍රින්ට්, ලැමිනේට් සහ අදාළ සේවා.</p>
+          <div class="sec-icon">📚</div>
+          <div class="sec-title">3. School Supplies (පාසල් උපකරණ)</div>
+          <div class="sec-desc">අභ්‍යාස පොත්, පෑන්, පැන්සල්, පාසල් බෑග් සහ සියලුම ලිපිද්‍රව්‍ය.</div>
         </div>
-        <span class="dept-open">Open Photocopy →</span>
-      </a>
+        <a href="school.html" class="sec-btn">Open School →</a>
+      </div>
+
+      <!-- 4. Photocopy & Laminate -->
+      <div class="sec-card">
+        <div>
+          <div class="sec-icon">🖨️</div>
+          <div class="sec-title">4. Photocopy & Laminate</div>
+          <div class="sec-desc">ෆොටෝ කොපි, කලර් ප්‍රින්ට්, ලැමිනේට් සහ ටයිප් සෙටින් සේවාවන්.</div>
+        </div>
+        <a href="photocopy.html" class="sec-btn">Open Services →</a>
+      </div>
+
     </div>
   </main>
+
+  <!-- BOTTOM AD SLOT (Google AdSense) -->
+  <div class="ad-slot-container">
+    <small style="color:var(--muted); font-size:0.7rem; display:block; margin-bottom:4px;">Advertisement</small>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-YOUR_ADSENSE_ID"
+         data-ad-slot="YOUR_BOTTOM_SLOT_ID"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+  <footer>
+    © 2026 Sasi Stores - Ruppe, Nildandahinna. All Rights Reserved.
+  </footer>
+
+  <!-- Google AdSense Script (Replace YOUR_ADSENSE_ID with your actual Publisher ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_ADSENSE_ID" crossorigin="anonymous"></script>
+
+  <script>
+    // Smooth Text Loading Screen Hide
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        document.getElementById("loader").classList.add("hidden");
+      }, 650);
+    });
+
+    // 5-Slide Auto Promotional Slider
+    let currentSlide = 0;
+    const slides = document.querySelectorAll(".slide");
+    setInterval(() => {
+      slides[currentSlide].classList.remove("active");
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add("active");
+    }, 4000);
+  </script>
 </body>
 </html>
