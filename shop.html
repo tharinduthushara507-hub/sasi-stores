@@ -31,7 +31,7 @@ button{font:inherit;border:0;border-radius:9px;padding:10px 13px;cursor:pointer;
 .cartrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
 .qty{display:flex;align-items:center;gap:7px}.qty button{padding:5px 10px;background:#e2e8f0}
 .field{display:grid;gap:5px;margin:12px 0}.field input{width:100%}
-.send{background:#16a34a;color:white;width:100%;margin-top:10px}
+.send{background:#16a34a;color:white;width:100%;margin-top:10px}.send:disabled{opacity:.6;cursor:wait}
 footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:11px}.cartinner{font-size:14px}}
 </style>
@@ -52,7 +52,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}
 <div class="field"><label for="customerPhone">දුරකථන අංකය *</label><input id="customerPhone" type="tel" placeholder="07XXXXXXXX"></div>
 <div class="field"><label for="customerNote">ලිපිනය / විශේෂ සටහන්</label><input id="customerNote" placeholder="ලිපිනය හෝ සටහන (අවශ්‍ය නම්)"></div>
 <button class="send" id="sendOrder">WhatsApp හරහා Order යවන්න</button>
-<p class="muted" style="font-size:12px">Order එක WhatsApp පණිවිඩයක් ලෙස විවෘත වේ. යැවීමට WhatsApp තුළ Send ඔබන්න.</p>
+<p class="muted" style="font-size:12px">ඇණවුම වෙළඳසැලේ පද්ධතියේ සුරැකී WhatsApp පණිවිඩයක් ලෙසත් විවෘත වේ. WhatsApp තුළ Send ඔබන්න.</p>
 </div></div>
 <footer>© 2026 Sasi Stores • Ruppe, Nildandahinna</footer>
 <script>
@@ -90,14 +90,20 @@ document.getElementById("search").addEventListener("input",renderProducts);docum
 document.getElementById("openCart").onclick=()=>document.getElementById("cartModal").classList.add("open");
 document.getElementById("closeCart").onclick=()=>document.getElementById("cartModal").classList.remove("open");
 document.getElementById("cartModal").addEventListener("click",e=>{if(e.target.id==="cartModal")e.currentTarget.classList.remove("open")});
-document.getElementById("sendOrder").onclick=()=>{
+document.getElementById("sendOrder").onclick=async()=>{
  const name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),note=document.getElementById("customerNote").value.trim();
  const rows=Object.entries(cart).filter(([id,qty])=>qty>0).map(([id,qty])=>({p:products.find(p=>String(p.id)===id),qty})).filter(x=>x.p);
  if(!rows.length){alert("මුලින් භාණ්ඩ Cart එකට එක් කරන්න.");return}
  if(!name||!phone){alert("කරුණාකර නම සහ දුරකථන අංකය ඇතුළත් කරන්න.");return}
  const total=rows.reduce((s,x)=>s+x.qty*Number(x.p.price||0),0);
+ const orderItems=rows.map(x=>({product_id:x.p.id,name:x.p.name,price:Number(x.p.price||0),quantity:x.qty,subtotal:x.qty*Number(x.p.price||0)}));
  const lines=["*Sasi Stores - නව ඇණවුම*","නම: "+name,"දුරකථන: "+phone,"","*භාණ්ඩ:*",...rows.map(x=>"- "+x.p.name+" × "+x.qty+" = "+money(x.qty*Number(x.p.price||0))),"","*එකතුව: "+money(total)+"*",note?"සටහන: "+note:""];
- location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+ const btn=document.getElementById("sendOrder");btn.disabled=true;btn.textContent="ඇණවුම සුරකිමින්...";
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({customer_name:name,customer_phone:phone,customer_note:note||null,items:orderItems,total,status:"new"})});
+  if(!response.ok){const detail=await response.text();throw new Error(detail||"HTTP "+response.status)}
+  location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+ }catch(error){console.error(error);alert("ඇණවුම සුරැකීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න. දෝෂය: "+error.message);btn.disabled=false;btn.textContent="නැවත උත්සාහ කරන්න"}
 };
 async function loadProducts(){
  try{
