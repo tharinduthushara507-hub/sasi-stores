@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sasi Stores | Online Shop</title>
+<style>
+:root{--green:#14532d;--lime:#16a34a;--gold:#f59e0b;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,'Noto Sans Sinhala',sans-serif}
+header{background:linear-gradient(120deg,#103d25,#187344);color:#fff;padding:22px 16px}
+.head{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(24px,4vw,36px)}header p{margin:8px 0 0;color:#d9f4df}
+a{color:inherit}.wrap{max-width:1120px;margin:22px auto;padding:0 15px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+input,select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+#search{flex:1;min-width:190px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.chip{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:30px;padding:8px 14px;cursor:pointer}
+.chip.active{background:var(--green);color:white;border-color:var(--green)}
+.status{background:#e8f5ec;color:#14532d;padding:10px 13px;border-radius:10px;margin-bottom:15px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 3px 12px #0f172a0b;display:flex;flex-direction:column;min-height:170px}
+.emoji{font-size:28px;margin-bottom:8px}.name{font-weight:700;line-height:1.45}.meta{color:var(--muted);font-size:13px;margin:5px 0 12px}
+.price{font-weight:800;color:var(--green);font-size:18px;margin-top:auto;margin-bottom:10px}
+button{font:inherit;border:0;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:700}
+.add{background:var(--green);color:#fff}.add:disabled{background:#94a3b8;cursor:not-allowed}
+.cartbar{position:sticky;bottom:0;background:#103d25;color:#fff;padding:12px 15px;box-shadow:0 -4px 18px #0002}
+.cartinner{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gold{background:var(--gold);color:#1f2937}.muted{color:var(--muted)}.empty{text-align:center;padding:40px;color:var(--muted);grid-column:1/-1}
+.modal{display:none;position:fixed;inset:0;background:#0f172acc;z-index:10;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}.panel{background:#fff;border-radius:16px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}
+.paneltop{display:flex;justify-content:space-between;align-items:center;gap:10px}.paneltop h2{margin:0}
+.cartrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+.qty{display:flex;align-items:center;gap:7px}.qty button{padding:5px 10px;background:#e2e8f0}
+.field{display:grid;gap:5px;margin:12px 0}.field input{width:100%}
+.send{background:#16a34a;color:white;width:100%;margin-top:10px}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:11px}.cartinner{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>🛍️ Sasi Stores</h1><p>රුප්පේ, නිල්දණ්ඩාහින්න • ඔබේ විශ්වාසනීය වෙළඳසැල</p></div><div>📞 WhatsApp: 070 151 9332</div></div></header>
+<main class="wrap">
+<div class="tools"><input id="search" placeholder="භාණ්ඩයක් සොයන්න..." autocomplete="off"><select id="sort"><option value="name">නම අනුව</option><option value="low">මිල අඩු සිට</option><option value="high">මිල වැඩි සිට</option></select></div>
+<div class="status" id="status">භාණ්ඩ ලැයිස්තුව ලබාගනිමින්...</div>
+<div class="filters" id="filters"><button class="chip active" data-cat="all">සියල්ල</button></div>
+<div class="grid" id="products"><div class="empty">භාණ්ඩ පූරණය වෙමින්...</div></div>
+</main>
+<div class="cartbar"><div class="cartinner"><div>🛒 Cart: <b id="count">0</b> භාණ්ඩ &nbsp; | &nbsp; එකතුව: <b id="total">Rs. 0.00</b></div><button class="gold" id="openCart">Cart එක / Order කරන්න</button></div></div>
+<div class="modal" id="cartModal"><div class="panel">
+<div class="paneltop"><h2>🛒 ඔබේ ඇණවුම</h2><button id="closeCart">✕</button></div>
+<div id="cartLines"></div><h3 style="text-align:right">එකතුව: <span id="modalTotal">Rs. 0.00</span></h3>
+<div class="field"><label for="customerName">ඔබේ නම *</label><input id="customerName" placeholder="නම"></div>
+<div class="field"><label for="customerPhone">දුරකථන අංකය *</label><input id="customerPhone" type="tel" placeholder="07XXXXXXXX"></div>
+<div class="field"><label for="customerNote">ලිපිනය / විශේෂ සටහන්</label><input id="customerNote" placeholder="ලිපිනය හෝ සටහන (අවශ්‍ය නම්)"></div>
+<button class="send" id="sendOrder">WhatsApp හරහා Order යවන්න</button>
+<p class="muted" style="font-size:12px">Order එක WhatsApp පණිවිඩයක් ලෙස විවෘත වේ. යැවීමට WhatsApp තුළ Send ඔබන්න.</p>
+</div></div>
+<footer>© 2026 Sasi Stores • Ruppe, Nildandahinna</footer>
+<script>
+const SUPABASE_URL="https://ajalbisykxrawpfsealr.supabase.co";
+const SUPABASE_KEY="sb_publishable_sVPWPFpZyM98wZj-P85RlQ_vr5HZXHT";
+const WHATSAPP_NUMBER="94701519332";
+let products=[],cart={},activeCat=new URLSearchParams(location.search).get("category")||"all";
+const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function catMatch(p){if(activeCat==="all")return true;return String(p.category||"").toLowerCase().includes(activeCat.toLowerCase())}
+function renderFilters(){
+ const cats=[...new Set(products.map(p=>p.category).filter(Boolean))].sort();
+ document.getElementById("filters").innerHTML='<button class="chip '+(activeCat==="all"?"active":"")+'" data-cat="all">සියල්ල</button>'+cats.map(c=>'<button class="chip '+(activeCat===c?"active":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");
+ document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{activeCat=b.dataset.cat;renderFilters();renderProducts()}));
+}
+function renderProducts(){
+ const q=document.getElementById("search").value.trim().toLowerCase(),sort=document.getElementById("sort").value;
+ let list=products.filter(p=>catMatch(p)&&String(p.name||"").toLowerCase().includes(q));
+ if(sort==="low")list.sort((a,b)=>(a.price||0)-(b.price||0));else if(sort==="high")list.sort((a,b)=>(b.price||0)-(a.price||0));else list.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ document.getElementById("products").innerHTML=list.length?list.map(p=>{
+ const verified=p.price_verified===true,available=p.in_stock!==false;
+ return '<article class="card"><div class="emoji">🛍️</div><div class="name">'+esc(p.name)+'</div><div class="meta">'+esc(p.sub_category||p.category||"")+(p.unit?" • "+esc(p.unit):"")+'</div><div class="price">'+(verified?money(p.price):"මිල තහවුරු කරමින් පවතී")+'</div><button class="add" data-add="'+esc(p.id)+'" '+(!verified||!available?"disabled":"")+'>'+(available?(verified?"Cart එකට එක් කරන්න":"මිල තහවුරු නැත"):"දැනට නැත")+'</button></article>'
+ }).join(""):'<div class="empty">භාණ්ඩ හමු නොවීය.</div>';
+ document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const p=products.find(x=>String(x.id)===b.dataset.add);if(p){cart[p.id]=(cart[p.id]||0)+1;updateCart()}}));
+}
+function updateCart(){
+ const rows=Object.entries(cart).filter(([id,qty])=>qty>0).map(([id,qty])=>({p:products.find(p=>String(p.id)===id),qty})).filter(x=>x.p);
+ const count=rows.reduce((s,x)=>s+x.qty,0),total=rows.reduce((s,x)=>s+x.qty*Number(x.p.price||0),0);
+ document.getElementById("count").textContent=count;document.getElementById("total").textContent=money(total);document.getElementById("modalTotal").textContent=money(total);
+ document.getElementById("cartLines").innerHTML=rows.length?rows.map(({p,qty})=>'<div class="cartrow"><div><b>'+esc(p.name)+'</b><div class="muted">'+money(p.price)+' × '+qty+'</div></div><div class="qty"><button data-minus="'+esc(p.id)+'">−</button><b>'+qty+'</b><button data-plus="'+esc(p.id)+'">+</button></div></div>').join(""):'<p class="muted">Cart එක හිස්.</p>';
+ document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{cart[b.dataset.minus]=Math.max(0,(cart[b.dataset.minus]||0)-1);updateCart()});
+ document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{cart[b.dataset.plus]=(cart[b.dataset.plus]||0)+1;updateCart()});
+}
+document.getElementById("search").addEventListener("input",renderProducts);document.getElementById("sort").addEventListener("change",renderProducts);
+document.getElementById("openCart").onclick=()=>document.getElementById("cartModal").classList.add("open");
+document.getElementById("closeCart").onclick=()=>document.getElementById("cartModal").classList.remove("open");
+document.getElementById("cartModal").addEventListener("click",e=>{if(e.target.id==="cartModal")e.currentTarget.classList.remove("open")});
+document.getElementById("sendOrder").onclick=()=>{
+ const name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),note=document.getElementById("customerNote").value.trim();
+ const rows=Object.entries(cart).filter(([id,qty])=>qty>0).map(([id,qty])=>({p:products.find(p=>String(p.id)===id),qty})).filter(x=>x.p);
+ if(!rows.length){alert("මුලින් භාණ්ඩ Cart එකට එක් කරන්න.");return}
+ if(!name||!phone){alert("කරුණාකර නම සහ දුරකථන අංකය ඇතුළත් කරන්න.");return}
+ const total=rows.reduce((s,x)=>s+x.qty*Number(x.p.price||0),0);
+ const lines=["*Sasi Stores - නව ඇණවුම*","නම: "+name,"දුරකථන: "+phone,"","*භාණ්ඩ:*",...rows.map(x=>"- "+x.p.name+" × "+x.qty+" = "+money(x.qty*Number(x.p.price||0))),"","*එකතුව: "+money(total)+"*",note?"සටහන: "+note:""];
+ location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+};
+async function loadProducts(){
+ try{
+ const res=await fetch(SUPABASE_URL+"/rest/v1/products?select=id,name,category,sub_category,price,unit,in_stock,price_verified&order=name.asc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+ if(!res.ok)throw new Error("Supabase response "+res.status);
+ products=await res.json();renderFilters();renderProducts();
+ document.getElementById("status").textContent="🟢 භාණ්ඩ "+products.length+"ක් ලබාගත්තා. මිල තහවුරු කළ භාණ්ඩ පමණක් Cart එකට එක් කළ හැක.";
+ }catch(e){console.error(e);document.getElementById("status").textContent="භාණ්ඩ ලබාගැනීමට නොහැකි වුණා. Supabase Read Policy සහ Internet සම්බන්ධතාව පරීක්ෂා කරන්න.";document.getElementById("products").innerHTML='<div class="empty">භාණ්ඩ ලැයිස්තුව මේ මොහොතේ ලබාගත නොහැක.</div>'}
+}
+loadProducts();
+</script>
+</body></html>
