@@ -4,41 +4,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sasi Stores | Online Shop</title>
 <style>
-:root{--green:#14532d;--lime:#16a34a;--gold:#f59e0b;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7f5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,'Noto Sans Sinhala',sans-serif}
-header{background:linear-gradient(120deg,#103d25,#187344);color:#fff;padding:22px 16px}
-.head{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-h1{margin:0;font-size:clamp(24px,4vw,36px)}header p{margin:8px 0 0;color:#d9f4df}
-a{color:inherit}.wrap{max-width:1120px;margin:22px auto;padding:0 15px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
-input,select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-#search{flex:1;min-width:190px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
-.chip{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:30px;padding:8px 14px;cursor:pointer}
-.chip.active{background:var(--green);color:white;border-color:var(--green)}
-.status{background:#e8f5ec;color:#14532d;padding:10px 13px;border-radius:10px;margin-bottom:15px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 3px 12px #0f172a0b;display:flex;flex-direction:column;min-height:170px}
-.emoji{font-size:28px;margin-bottom:8px}.name{font-weight:700;line-height:1.45}.meta{color:var(--muted);font-size:13px;margin:5px 0 12px}
-.price{font-weight:800;color:var(--green);font-size:18px;margin-top:auto;margin-bottom:10px}
-button{font:inherit;border:0;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:700}
-.add{background:var(--green);color:#fff}.add:disabled{background:#94a3b8;cursor:not-allowed}
-.cartbar{position:sticky;bottom:0;background:#103d25;color:#fff;padding:12px 15px;box-shadow:0 -4px 18px #0002}
-.cartinner{max-width:1120px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.gold{background:var(--gold);color:#1f2937}.muted{color:var(--muted)}.empty{text-align:center;padding:40px;color:var(--muted);grid-column:1/-1}
-.modal{display:none;position:fixed;inset:0;background:#0f172acc;z-index:10;align-items:center;justify-content:center;padding:14px}
-.modal.open{display:flex}.panel{background:#fff;border-radius:16px;padding:20px;width:min(620px,100%);max-height:90vh;overflow:auto}
-.paneltop{display:flex;justify-content:space-between;align-items:center;gap:10px}.paneltop h2{margin:0}
-.cartrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
-.qty{display:flex;align-items:center;gap:7px}.qty button{padding:5px 10px;background:#e2e8f0}
-.field{display:grid;gap:5px;margin:12px 0}.field input{width:100%}
-.send{background:#16a34a;color:white;width:100%;margin-top:10px}.send:disabled{opacity:.6;cursor:wait}
-footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}
-@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:11px}.cartinner{font-size:14px}}
+:root{--forest:#123b2b;--deep:#09271d;--green:#1d6746;--gold:#d9ad55;--cream:#f7f5ef;--ink:#17251e;--muted:#68766e;--line:#e7e5dc}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans','Noto Sans Sinhala',Arial,sans-serif;padding-bottom:92px}
+header{background:var(--deep);color:white;padding:0 18px}.head{max-width:1160px;margin:auto;min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--gold)}header p{margin:5px 0 0;color:#c6d7ca;font-size:12px}.head-right{display:flex;gap:12px;align-items:center}.head-right a{color:#f1d18b;text-decoration:none;font-size:13px;font-weight:700}.wrap{max-width:1160px;margin:24px auto;padding:0 18px}
+.shop-intro{background:linear-gradient(110deg,#174b34,#246a49);color:white;padding:25px 28px;border-radius:20px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.shop-intro h2{font-size:25px;margin:0 0 7px}.shop-intro p{color:#d7e7dc;font-size:13px;margin:0}.shop-intro small{color:#f0d18b;font-weight:700;letter-spacing:1px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}input,select{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}#search{flex:1;min-width:190px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.chip{border:1px solid #dedccd;background:#fff;color:#425349;border-radius:30px;padding:9px 15px;cursor:pointer;font-weight:700;font-size:12px}.chip.active{background:var(--forest);color:white;border-color:var(--forest)}
+.status{background:#e9eee7;color:#28533a;padding:12px 15px;border-radius:12px;margin-bottom:16px;font-size:13px;border:1px solid #dce6dc}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 5px 18px #102b1b0a;display:flex;flex-direction:column;min-height:190px;transition:.2s}.card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #102b1b14}.emoji{font-size:30px;margin-bottom:12px;width:52px;height:52px;display:grid;place-items:center;background:#f1efe5;border-radius:14px}.name{font-weight:800;line-height:1.5;font-size:14px;color:#23382b}.meta{color:var(--muted);font-size:12px;margin:5px 0 13px}.price{font-weight:800;color:var(--green);font-size:18px;margin-top:auto;margin-bottom:12px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;cursor:pointer;font-weight:800}.add{background:var(--forest);color:#fff}.add:hover{background:#246b49}.add:disabled{background:#b9c1ba;cursor:not-allowed}.cartbar{position:fixed;bottom:0;left:0;right:0;background:var(--deep);color:#fff;padding:13px 16px;box-shadow:0 -5px 22px #0002;z-index:8}.cartinner{max-width:1160px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.gold{background:var(--gold);color:#17251e;padding:12px 18px}.muted{color:var(--muted)}.empty{text-align:center;padding:45px;color:var(--muted);grid-column:1/-1;background:#fff;border-radius:16px}
+.modal{display:none;position:fixed;inset:0;background:#071d15d9;z-index:10;align-items:center;justify-content:center;padding:14px}.modal.open{display:flex}.panel{background:#fff;border-radius:20px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto}.paneltop{display:flex;justify-content:space-between;align-items:center;gap:10px}.paneltop h2{margin:0;color:var(--forest)}.cartrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.qty{display:flex;align-items:center;gap:7px}.qty button{padding:6px 11px;background:#eeece3}.field{display:grid;gap:6px;margin:13px 0}.field input{width:100%}.send{background:var(--green);color:white;width:100%;margin-top:10px;padding:14px}.send:disabled{opacity:.6;cursor:wait}footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.head{padding:15px 3px;min-height:76px}.brand{font-size:22px}.head-right{font-size:11px}.wrap{padding:0 12px;margin:16px auto}.shop-intro{padding:21px;align-items:flex-start;flex-direction:column}.shop-intro h2{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:12px;min-height:180px}.name{font-size:12px}.price{font-size:16px}.cartinner{font-size:13px}.cartbar{padding:11px 12px}}
 </style>
 </head>
 <body>
-<header><div class="head"><div><h1>🛍️ Sasi Stores</h1><p>රුප්පේ, නිල්දණ්ඩාහින්න • ඔබේ විශ්වාසනීය වෙළඳසැල</p></div><div>📞 WhatsApp: 070 151 9332</div></div></header>
-<main class="wrap">
+<header><div class="head"><div><div class="brand">SASI <span>STORES.</span></div><p>රුප්පේ, නිල්දණ්ඩාහින්න • ඔබේ විශ්වාසනීය වෙළඳසැල</p></div><div class="head-right"><a href="index.html">← Home</a><a href="https://wa.me/94701519332">☎ 070 151 9332</a></div></div></header>
+<main class="wrap"><section class="shop-intro"><div><small>ONLINE SHOPPING</small><h2>ඔබට අවශ්‍ය දේ පහසුවෙන් තෝරන්න.</h2><p>භාණ්ඩ Cart එකට එක් කර WhatsApp හරහා ඇණවුම් කරන්න.</p></div></section>
 <div class="tools"><input id="search" placeholder="භාණ්ඩයක් සොයන්න..." autocomplete="off"><select id="sort"><option value="name">නම අනුව</option><option value="low">මිල අඩු සිට</option><option value="high">මිල වැඩි සිට</option></select></div>
 <div class="status" id="status">භාණ්ඩ ලැයිස්තුව ලබාගනිමින්...</div>
 <div class="filters" id="filters"><button class="chip active" data-cat="all">සියල්ල</button></div>
