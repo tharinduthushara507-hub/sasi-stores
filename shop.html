@@ -7,6 +7,7 @@
 :root{--forest:#123b2b;--deep:#09271d;--green:#1d6746;--gold:#d9ad55;--cream:#f7f5ef;--ink:#17251e;--muted:#68766e;--line:#e7e5dc}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DM Sans','Noto Sans Sinhala',Arial,sans-serif;padding-bottom:92px}
 header{background:var(--deep);color:white;padding:0 18px}.head{max-width:1160px;margin:auto;min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--gold)}header p{margin:5px 0 0;color:#c6d7ca;font-size:12px}.head-right{display:flex;gap:12px;align-items:center}.head-right a{color:#f1d18b;text-decoration:none;font-size:13px;font-weight:700}.wrap{max-width:1160px;margin:24px auto;padding:0 18px}
+.track-box,.order-success{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:18px 0;box-shadow:0 5px 18px #102b1b0a}.track-box h3,.order-success h3{color:var(--forest);margin:0 0 7px}.track-box p,.order-success p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 12px}.track-form{display:flex;gap:9px;flex-wrap:wrap}.track-form input{flex:1;min-width:180px}.track-result{margin-top:14px;padding:13px;border-radius:12px;background:#f0f4ed;display:none}.track-result.show{display:block}.track-result b{color:var(--forest)}.order-success{display:none;border-color:#b9d2bd;background:#f4faf3}.order-success.show{display:block}.order-success code{display:inline-block;background:#e7eee5;padding:7px 10px;border-radius:7px;font-size:14px;font-weight:800;letter-spacing:1px;color:#174b34}.whatsapp-btn{display:inline-block;background:#16834a;color:white;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:800;font-size:13px;margin-top:12px}
 .shop-intro{background:linear-gradient(110deg,#174b34,#246a49);color:white;padding:25px 28px;border-radius:20px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.shop-intro h2{font-size:25px;margin:0 0 7px}.shop-intro p{color:#d7e7dc;font-size:13px;margin:0}.shop-intro small{color:#f0d18b;font-weight:700;letter-spacing:1px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}input,select{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}#search{flex:1;min-width:190px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.chip{border:1px solid #dedccd;background:#fff;color:#425349;border-radius:30px;padding:9px 15px;cursor:pointer;font-weight:700;font-size:12px}.chip.active{background:var(--forest);color:white;border-color:var(--forest)}
 .status{background:#e9eee7;color:#28533a;padding:12px 15px;border-radius:12px;margin-bottom:16px;font-size:13px;border:1px solid #dce6dc}
@@ -19,6 +20,8 @@ button{font:inherit;border:0;border-radius:10px;padding:11px 14px;cursor:pointer
 <body>
 <header><div class="head"><div><div class="brand">SASI <span>STORES.</span></div><p>රුප්පේ, නිල්දණ්ඩාහින්න • ඔබේ විශ්වාසනීය වෙළඳසැල</p></div><div class="head-right"><a href="index.html">← Home</a><a href="https://wa.me/94701519332">☎ 070 151 9332</a></div></div></header>
 <main class="wrap"><section class="shop-intro"><div><small>ONLINE SHOPPING</small><h2>ඔබට අවශ්‍ය දේ පහසුවෙන් තෝරන්න.</h2><p>භාණ්ඩ Cart එකට එක් කර WhatsApp හරහා ඇණවුම් කරන්න.</p></div></section>
+<section class="track-box"><h3>📦 ඔබේ ඇණවුමේ තත්ත්වය බලන්න</h3><p>ඇණවුම යැවූ පසු ලැබෙන ඇණවුම් අංකය සහ ඔබ ලබාදුන් දුරකථන අංකය ඇතුළත් කරන්න.</p><div class="track-form"><input id="trackId" placeholder="ඇණවුම් අංකය"><input id="trackPhone" type="tel" placeholder="දුරකථන අංකය"><button class="add" id="trackBtn">තත්ත්වය බලන්න</button></div><div class="track-result" id="trackResult"></div></section>
+<section class="order-success" id="orderSuccess"><h3>✓ ඔබේ ඇණවුම සාර්ථකව සුරැකුණා!</h3><p>මෙම ඇණවුම් අංකය සුරක්ෂිතව තබාගන්න. පසුව ඉහළ ඇති තත්ත්වය පරීක්ෂා කිරීමේ කොටසින් ඇණවුම බලන්න.</p><code id="newOrderCode"></code><br><a class="whatsapp-btn" id="whatsappLink" target="_blank" rel="noopener">WhatsApp පණිවිඩය යවන්න</a></section>
 <div class="tools"><input id="search" placeholder="භාණ්ඩයක් සොයන්න..." autocomplete="off"><select id="sort"><option value="name">නම අනුව</option><option value="low">මිල අඩු සිට</option><option value="high">මිල වැඩි සිට</option></select></div>
 <div class="status" id="status">භාණ්ඩ ලැයිස්තුව ලබාගනිමින්...</div>
 <div class="filters" id="filters"><button class="chip active" data-cat="all">සියල්ල</button></div>
@@ -39,7 +42,7 @@ button{font:inherit;border:0;border-radius:10px;padding:11px 14px;cursor:pointer
 const SUPABASE_URL="https://ajalbisykxrawpfsealr.supabase.co";
 const SUPABASE_KEY="sb_publishable_sVPWPFpZyM98wZj-P85RlQ_vr5HZXHT";
 const WHATSAPP_NUMBER="94701519332";
-let products=[],cart={},activeCat=new URLSearchParams(location.search).get("category")||"all";
+let products=[],cart={},lastOrderWhatsAppUrl="",activeCat=new URLSearchParams(location.search).get("category")||"all";
 const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function catMatch(p){if(activeCat==="all")return true;return String(p.category||"").toLowerCase().includes(activeCat.toLowerCase())}
@@ -79,11 +82,36 @@ document.getElementById("sendOrder").onclick=async()=>{
  const orderItems=rows.map(x=>({product_id:x.p.id,name:x.p.name,price:Number(x.p.price||0),quantity:x.qty,subtotal:x.qty*Number(x.p.price||0)}));
  const lines=["*Sasi Stores - නව ඇණවුම*","නම: "+name,"දුරකථන: "+phone,"","*භාණ්ඩ:*",...rows.map(x=>"- "+x.p.name+" × "+x.qty+" = "+money(x.qty*Number(x.p.price||0))),"","*එකතුව: "+money(total)+"*",note?"සටහන: "+note:""];
  const btn=document.getElementById("sendOrder");btn.disabled=true;btn.textContent="ඇණවුම සුරකිමින්...";
+ const orderId=crypto.randomUUID();
  try{
-  const response=await fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({customer_name:name,customer_phone:phone,customer_note:note||null,items:orderItems,total,status:"new"})});
+  const response=await fetch(SUPABASE_URL+"/rest/v1/orders",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({id:orderId,customer_name:name,customer_phone:phone,customer_note:note||null,items:orderItems,total,status:"new"})});
   if(!response.ok){const detail=await response.text();throw new Error(detail||"HTTP "+response.status)}
-  location.href="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+  lastOrderWhatsAppUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
+  document.getElementById("newOrderCode").textContent=orderId;
+  document.getElementById("whatsappLink").href=lastOrderWhatsAppUrl;
+  document.getElementById("orderSuccess").classList.add("show");
+  document.getElementById("cartModal").classList.remove("open");
+  document.getElementById("orderSuccess").scrollIntoView({behavior:"smooth",block:"center"});
+  cart={};updateCart();
+  btn.disabled=false;btn.textContent="WhatsApp හරහා Order යවන්න";
  }catch(error){console.error(error);alert("ඇණවුම සුරැකීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න. දෝෂය: "+error.message);btn.disabled=false;btn.textContent="නැවත උත්සාහ කරන්න"}
+};
+document.getElementById("trackBtn").onclick=async()=>{
+ const id=document.getElementById("trackId").value.trim(),phone=document.getElementById("trackPhone").value.trim(),box=document.getElementById("trackResult"),btn=document.getElementById("trackBtn");
+ if(!id||!phone){box.textContent="ඇණවුම් අංකය සහ දුරකථන අංකය දෙකම ඇතුළත් කරන්න.";box.classList.add("show");return}
+ btn.disabled=true;btn.textContent="සොයමින්...";
+ try{
+  const res=await fetch(SUPABASE_URL+"/rest/v1/rpc/track_order",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_order_id:id,p_phone:phone})});
+  if(!res.ok)throw new Error(await res.text());
+  const data=await res.json();
+  if(!data){box.textContent="මෙම ඇණවුම් අංකය සහ දුරකථන අංකයට ගැළපෙන ඇණවුමක් හමු නොවීය.";box.classList.add("show");}
+  else{
+   const labels={new:"අලුත් ඇණවුම",confirmed:"ඇණවුම තහවුරු කළා",preparing:"ඇණවුම සූදානම් කරමින්",completed:"ඇණවුම ලබාදුන්නා",cancelled:"ඇණවුම අවලංගු කළා"};
+   box.innerHTML="<b>"+(labels[data.status]||"තත්ත්වය යාවත්කාලීනයි")+"</b><br>ඇණවුම් අංකය: "+esc(data.id)+"<br>එකතුව: "+money(data.total)+"<br>අවසන් යාවත්කාලීන කිරීම: "+new Date(data.updated_at||data.created_at).toLocaleString("si-LK");
+   box.classList.add("show");
+  }
+ }catch(e){box.textContent="තත්ත්වය ලබාගත නොහැක. නැවත උත්සාහ කරන්න.";box.classList.add("show");console.error(e)}
+ btn.disabled=false;btn.textContent="තත්ත්වය බලන්න";
 };
 async function loadProducts(){
  try{
