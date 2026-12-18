@@ -13,27 +13,25 @@ h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}.fiel
 button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#e2e8f0;color:#1e293b}.danger{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .notice{padding:11px;border-radius:9px;background:#eff6ff;color:#1e40af;margin:10px 0;font-size:14px}.success{background:#ecfdf5;color:#166534}.error{background:#fef2f2;color:#991b1b}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:#475569;background:#f8fafc}td button{padding:7px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#475569;background:#f8fafc}td button{padding:7px 10px;font-size:12px}
 .tablewrap{overflow:auto}.hidden{display:none!important}.count{font-size:13px;color:var(--muted)}
+.statusSelect{min-width:145px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.box{padding:14px}table{min-width:620px}}
 </style>
 </head>
 <body>
-<header><div class="inner"><h1>🛠️ Sasi Stores Admin</h1><p>භාණ්ඩ, මිල සහ Stock කළමනාකරණය</p></div></header>
+<header><div class="inner"><h1>🛠️ Sasi Stores Admin</h1><p>භාණ්ඩ සහ ඇණවුම් කළමනාකරණය</p></div></header>
 <main>
 <section class="box" id="loginBox">
-<h2>Admin Login</h2>
-<p class="muted">අවසර ඇති Admin Email එකෙන් පමණක් ඇතුළු වන්න.</p>
+<h2>Admin Login</h2><p class="muted">අවසර ඇති Admin Email එකෙන් පමණක් ඇතුළු වන්න.</p>
 <div class="field"><label>Email</label><input id="email" type="email" value="Tharinduthushara507@gmail.com" autocomplete="username"></div>
 <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="ඔබගේ Password එක"></div>
-<button class="primary" id="loginBtn">Login</button>
-<div id="loginMsg" class="notice hidden"></div>
+<button class="primary" id="loginBtn">Login</button><div id="loginMsg" class="notice hidden"></div>
 </section>
 <section id="adminArea" class="hidden">
 <div class="box top"><div><b id="who"></b><div class="muted">Admin ලෙස ඇතුළු වී ඇත</div></div><button class="secondary" id="logoutBtn">Logout</button></div>
 <div class="box">
-<h2 id="formTitle">අලුත් භාණ්ඩයක් එකතු කරන්න</h2>
-<input type="hidden" id="productId">
+<h2 id="formTitle">අලුත් භාණ්ඩයක් එකතු කරන්න</h2><input type="hidden" id="productId">
 <div class="grid">
 <div class="field wide"><label>භාණ්ඩයේ නම *</label><input id="name" placeholder="භාණ්ඩයේ නම"></div>
 <div class="field"><label>Category</label><input id="category" placeholder="Grocery / Fancy / School Items"></div>
@@ -43,13 +41,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="field"><label>Stock</label><select id="in_stock"><option value="true">තිබේ</option><option value="false">නැත</option></select></div>
 <div class="field"><label>මිල තහවුරුද?</label><select id="price_verified"><option value="true">ඔව් - තහවුරුයි</option><option value="false">නැත - තහවුරු කරමින්</option></select></div>
 </div>
-<div class="actions"><button class="primary" id="saveBtn">Save භාණ්ඩය</button><button class="secondary" id="clearBtn">Clear</button></div>
-<div id="formMsg" class="notice hidden"></div>
+<div class="actions"><button class="primary" id="saveBtn">Save භාණ්ඩය</button><button class="secondary" id="clearBtn">Clear</button></div><div id="formMsg" class="notice hidden"></div>
 </div>
 <div class="box">
 <div class="top"><div><h2>භාණ්ඩ ලැයිස්තුව</h2><div class="count" id="productCount">භාණ්ඩ පූරණය කරමින්...</div></div><button class="secondary" id="refreshBtn">Refresh</button></div>
 <div class="field"><input id="search" placeholder="භාණ්ඩ නමෙන් සොයන්න..."></div>
 <div class="tablewrap"><table><thead><tr><th>භාණ්ඩය</th><th>Category</th><th>මිල</th><th>Stock</th><th>මිල තහවුරුද</th><th>ක්‍රියා</th></tr></thead><tbody id="rows"><tr><td colspan="6">පූරණය වෙමින්...</td></tr></tbody></table></div>
+</div>
+<div class="box">
+<div class="top"><div><h2>📦 පාරිභෝගික ඇණවුම්</h2><div class="count" id="orderCount">ඇණවුම් පූරණය කරමින්...</div></div><button class="secondary" id="refreshOrdersBtn">ඇණවුම් Refresh</button></div>
+<div class="tablewrap"><table><thead><tr><th>දිනය / අංකය</th><th>පාරිභෝගිකයා</th><th>භාණ්ඩ</th><th>එකතුව</th><th>තත්ත්වය</th></tr></thead><tbody id="orderRows"><tr><td colspan="5">පූරණය වෙමින්...</td></tr></tbody></table></div>
 </div>
 </section>
 </main>
@@ -62,7 +63,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let allProducts=[];
 const $=id=>document.getElementById(id);
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="notice "+type;}
-function showAdmin(user){$("loginBox").classList.add("hidden");$("adminArea").classList.remove("hidden");$("who").textContent=user.email;loadProducts();}
+function showAdmin(user){$("loginBox").classList.add("hidden");$("adminArea").classList.remove("hidden");$("who").textContent=user.email;loadProducts();loadOrders();}
 function clearForm(){$("productId").value="";["name","category","sub_category","price","unit"].forEach(id=>$(id).value="");$("in_stock").value="true";$("price_verified").value="true";$("formTitle").textContent="අලුත් භාණ්ඩයක් එකතු කරන්න";$("saveBtn").textContent="Save භාණ්ඩය";}
 async function loadProducts(){
  $("rows").innerHTML='<tr><td colspan="6">පූරණය වෙමින්...</td></tr>';
@@ -96,6 +97,27 @@ async function deleteProduct(id){
  const {error}=await db.from("products").delete().eq("id",id);
  if(error){alert("මකා දැමිය නොහැක: "+error.message);return}await loadProducts();
 }
+async function loadOrders(){
+ $("orderRows").innerHTML='<tr><td colspan="5">ඇණවුම් පූරණය කරමින්...</td></tr>';
+ const {data,error}=await db.from("orders").select("id,customer_name,customer_phone,customer_note,items,total,status,created_at").order("created_at",{ascending:false});
+ if(error){$("orderRows").innerHTML='<tr><td colspan="5">දෝෂයක්: '+safe(error.message)+'</td></tr>';return}
+ $("orderCount").textContent="මුළු ඇණවුම්: "+(data||[]).length;
+ if(!data||!data.length){$("orderRows").innerHTML='<tr><td colspan="5">තවම ඇණවුම් ලැබී නැත.</td></tr>';return}
+ $("orderRows").innerHTML=data.map(o=>{
+  const date=new Date(o.created_at).toLocaleString("si-LK");
+  const itemLines=Array.isArray(o.items)?o.items.map(i=>safe(i.name)+" × "+Number(i.quantity||0)).join("<br>"):"";
+  const opts=[["new","අලුත්"],["confirmed","තහවුරු කළා"],["preparing","සූදානම් කරමින්"],["completed","ලබාදුන්නා"],["cancelled","අවලංගුයි"]];
+  const select='<select class="statusSelect" data-order-status="'+safe(o.id)+'">'+opts.map(x=>'<option value="'+x[0]+'" '+(o.status===x[0]?"selected":"")+'>'+x[1]+'</option>').join("")+'</select>';
+  return '<tr><td>'+date+'<div class="muted">#'+safe(String(o.id).slice(0,8))+'</div></td><td><b>'+safe(o.customer_name)+'</b><br>'+safe(o.customer_phone)+(o.customer_note?'<div class="muted">'+safe(o.customer_note)+'</div>':"")+'</td><td>'+itemLines+'</td><td><b>Rs. '+Number(o.total||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2})+'</b></td><td>'+select+'</td></tr>';
+ }).join("");
+ document.querySelectorAll("[data-order-status]").forEach(el=>el.onchange=()=>updateOrderStatus(el.dataset.orderStatus,el.value,el));
+}
+async function updateOrderStatus(id,status,control){
+ control.disabled=true;
+ const {error}=await db.from("orders").update({status}).eq("id",id);
+ control.disabled=false;
+ if(error){alert("තත්ත්වය වෙනස් කළ නොහැක: "+error.message);loadOrders();return}
+}
 $("loginBtn").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase(),password=$("password").value;
  if(email!==ADMIN_EMAIL){message("loginMsg","මෙම Email එකට Admin අවසර නැත.","error");return}
@@ -107,7 +129,7 @@ $("loginBtn").onclick=async()=>{
  showAdmin(data.user);
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();$("adminArea").classList.add("hidden");$("loginBox").classList.remove("hidden");$("password").value="";};
-$("saveBtn").onclick=saveProduct;$("clearBtn").onclick=clearForm;$("refreshBtn").onclick=loadProducts;$("search").oninput=renderRows;
+$("saveBtn").onclick=saveProduct;$("clearBtn").onclick=clearForm;$("refreshBtn").onclick=loadProducts;$("search").oninput=renderRows;$("refreshOrdersBtn").onclick=loadOrders;
 (async()=>{const {data}=await db.auth.getSession();if(data.session?.user?.email?.toLowerCase()===ADMIN_EMAIL)showAdmin(data.session.user);})();
 </script>
 </body></html>
