@@ -40,6 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="field"><label>Unit</label><input id="unit" placeholder="kg / g / packet / each"></div>
 <div class="field"><label>Stock</label><select id="in_stock"><option value="true">තිබේ</option><option value="false">නැත</option></select></div>
 <div class="field"><label>මිල තහවුරුද?</label><select id="price_verified"><option value="true">ඔව් - තහවුරුයි</option><option value="false">නැත - තහවුරු කරමින්</option></select></div>
+<div class="field wide"><label>භාණ්ඩයේ Photo එක</label><input id="productPhoto" type="file" accept="image/*"><div class="muted">භාණ්ඩයට ගැළපෙන Photo එකක් තෝරන්න. Photo එකක් නැතිනම් හිස්ව තබන්න.</div><img id="photoPreview" class="hidden" alt="භාණ්ඩ Photo Preview" style="width:120px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #ddd"></div>
 </div>
 <div class="actions"><button class="primary" id="saveBtn">Save භාණ්ඩය</button><button class="secondary" id="clearBtn">Clear</button></div><div id="formMsg" class="notice hidden"></div>
 </div>
@@ -64,16 +65,16 @@ let allProducts=[];
 const $=id=>document.getElementById(id);
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="notice "+type;}
 function showAdmin(user){$("loginBox").classList.add("hidden");$("adminArea").classList.remove("hidden");$("who").textContent=user.email;loadProducts();loadOrders();}
-function clearForm(){$("productId").value="";["name","category","sub_category","price","unit"].forEach(id=>$(id).value="");$("in_stock").value="true";$("price_verified").value="true";$("formTitle").textContent="අලුත් භාණ්ඩයක් එකතු කරන්න";$("saveBtn").textContent="Save භාණ්ඩය";}
+function clearForm(){$("productId").value="";["name","category","sub_category","price","unit"].forEach(id=>$(id).value="");$("in_stock").value="true";$("price_verified").value="true";$("productPhoto").value="";$("photoPreview").src="";$("photoPreview").classList.add("hidden");$("formTitle").textContent="අලුත් භාණ්ඩයක් එකතු කරන්න";$("saveBtn").textContent="Save භාණ්ඩය";}
 async function loadProducts(){
  $("rows").innerHTML='<tr><td colspan="6">පූරණය වෙමින්...</td></tr>';
- const {data,error}=await db.from("products").select("id,name,category,sub_category,price,unit,in_stock,price_verified").order("name");
+ const {data,error}=await db.from("products").select("id,name,category,sub_category,price,unit,in_stock,price_verified,image_url").order("name");
  if(error){$("rows").innerHTML='<tr><td colspan="6">දෝෂයක්: '+error.message+'</td></tr>';return}
  allProducts=data||[];$("productCount").textContent="මුළු භාණ්ඩ: "+allProducts.length;renderRows();
 }
 function renderRows(){
  const q=$("search").value.trim().toLowerCase(),items=allProducts.filter(p=>String(p.name||"").toLowerCase().includes(q));
- $("rows").innerHTML=items.map(p=>'<tr><td>'+safe(p.name)+'</td><td>'+safe(p.category||"")+'</td><td>Rs. '+Number(p.price||0).toLocaleString("en-LK")+'</td><td>'+(p.in_stock?"තිබේ":"නැත")+'</td><td>'+(p.price_verified?"ඔව්":"නැත")+'</td><td><button class="secondary" data-edit="'+safe(p.id)+'">Edit</button> <button class="danger" data-del="'+safe(p.id)+'">Delete</button></td></tr>').join("")||'<tr><td colspan="6">භාණ්ඩ හමු නොවීය.</td></tr>';
+ $("rows").innerHTML=items.map(p=>'<tr><td>'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px"> ':"")+safe(p.name)+'</td><td>'+safe(p.category||"")+'</td><td>Rs. '+Number(p.price||0).toLocaleString("en-LK")+'</td><td>'+(p.in_stock?"තිබේ":"නැත")+'</td><td>'+(p.price_verified?"ඔව්":"නැත")+'</td><td><button class="secondary" data-edit="'+safe(p.id)+'">Edit</button> <button class="danger" data-del="'+safe(p.id)+'">Delete</button></td></tr>').join("")||'<tr><td colspan="6">භාණ්ඩ හමු නොවීය.</td></tr>';
  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.del));
 }
@@ -81,12 +82,15 @@ function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 function editProduct(id){
  const p=allProducts.find(x=>String(x.id)===String(id));if(!p)return;
  $("productId").value=p.id;$("name").value=p.name||"";$("category").value=p.category||"";$("sub_category").value=p.sub_category||"";$("price").value=p.price??"";$("unit").value=p.unit||"";$("in_stock").value=String(p.in_stock!==false);$("price_verified").value=String(p.price_verified===true);
- $("formTitle").textContent="භාණ්ඩය වෙනස් කරන්න";$("saveBtn").textContent="වෙනස්කම් Save කරන්න";window.scrollTo({top:0,behavior:"smooth"});
+ $("productPhoto").value="";$("photoPreview").src=p.image_url||"";$("photoPreview").classList.toggle("hidden",!p.image_url);$("formTitle").textContent="භාණ්ඩය වෙනස් කරන්න";$("saveBtn").textContent="වෙනස්කම් Save කරන්න";window.scrollTo({top:0,behavior:"smooth"});
 }
 async function saveProduct(){
  const name=$("name").value.trim();if(!name){message("formMsg","භාණ්ඩයේ නම ඇතුළත් කරන්න.","error");return}
- const payload={name,category:$("category").value.trim()||null,sub_category:$("sub_category").value.trim()||null,price:Number($("price").value||0),unit:$("unit").value.trim()||null,in_stock:$("in_stock").value==="true",price_verified:$("price_verified").value==="true"};
- const id=$("productId").value;$("saveBtn").disabled=true;
+ const id=$("productId").value,existing=allProducts.find(p=>String(p.id)===String(id));
+ const payload={name,category:$("category").value.trim()||null,sub_category:$("sub_category").value.trim()||null,price:Number($("price").value||0),unit:$("unit").value.trim()||null,in_stock:$("in_stock").value==="true",price_verified:$("price_verified").value==="true",image_url:existing?.image_url||null};
+ $("saveBtn").disabled=true;
+ const file=$("productPhoto").files[0];
+ if(file){try{const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-zA-Z0-9]/g,"").toLowerCase()||"jpg";const path=crypto.randomUUID()+"."+ext;const {error:uploadError}=await db.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});if(uploadError)throw uploadError;payload.image_url=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;}catch(e){$("saveBtn").disabled=false;message("formMsg","Photo එක Upload කළ නොහැක: "+e.message,"error");return}}
  const result=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
  $("saveBtn").disabled=false;
  if(result.error){message("formMsg","Save කළ නොහැක: "+result.error.message,"error");return}
@@ -129,6 +133,7 @@ $("loginBtn").onclick=async()=>{
  showAdmin(data.user);
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();$("adminArea").classList.add("hidden");$("loginBox").classList.remove("hidden");$("password").value="";};
+$("productPhoto").onchange=()=>{const file=$("productPhoto").files[0];if(!file){$("photoPreview").classList.add("hidden");return}const reader=new FileReader();reader.onload=()=>{$("photoPreview").src=reader.result;$("photoPreview").classList.remove("hidden")};reader.readAsDataURL(file)};
 $("saveBtn").onclick=saveProduct;$("clearBtn").onclick=clearForm;$("refreshBtn").onclick=loadProducts;$("search").oninput=renderRows;$("refreshOrdersBtn").onclick=loadOrders;
 (async()=>{const {data}=await db.auth.getSession();if(data.session?.user?.email?.toLowerCase()===ADMIN_EMAIL)showAdmin(data.session.user);})();
 </script>
