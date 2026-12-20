@@ -51,7 +51,7 @@ const grocerySubs=[
  {id:"vegetables",label:"එළවළු",keys:["vegetable","potato","carrot","onion","beans","cabbage","එළවළු","අල","කැරට්","ලූනු","බෝංචි","ගෝවා"]},
  {id:"fruits",label:"පලතුරු",keys:["fruit","banana","papaya","mango","pineapple","apple","පලතුරු","කෙසෙල්","පැපොල්","අඹ","අන්නාසි","ඇපල්"]}
 ];
-function subMatch(p){if(activeSub==="all")return true;if(activeCat.toLowerCase()!=="grocery"){const group=products.filter(x=>String(x.category||"").toLowerCase()===activeCat.toLowerCase()).map(x=>String(x.sub_category||"").trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b));const labels=[...new Set(group)];const idx=Number(activeSub.replace("custom-",""));return String(p.sub_category||"").trim()===labels[idx]}const s=grocerySubs.find(x=>x.id===activeSub);if(!s)return true;const hay=(String(p.sub_category||"")+" "+String(p.name||"")).toLowerCase();return s.keys.some(k=>hay.includes(k.toLowerCase()))}
+function subMatch(p){if(activeSub==="all")return true;if(!activeCat.toLowerCase().includes("grocery")){const group=products.filter(x=>String(x.category||"").toLowerCase()===activeCat.toLowerCase()).map(x=>String(x.sub_category||"").trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b));const labels=[...new Set(group)];const idx=Number(activeSub.replace("custom-",""));return String(p.sub_category||"").trim()===labels[idx]}const s=grocerySubs.find(x=>x.id===activeSub);if(!s)return true;const hay=(String(p.sub_category||"")+" "+String(p.name||"")).toLowerCase();return s.keys.some(k=>hay.includes(k.toLowerCase()))}
 const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function catMatch(p){if(activeCat==="all")return true;return String(p.category||"").toLowerCase().includes(activeCat.toLowerCase())}
@@ -59,8 +59,8 @@ function renderFilters(){
  const cats=[...new Set(products.map(p=>p.category).filter(Boolean))].sort();
  document.getElementById("filters").innerHTML='<button class="chip '+(activeCat==="all"?"active":"")+'" data-cat="all">සියල්ල</button>'+cats.map(c=>'<button class="chip '+(activeCat===c?"active":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>').join("");
  const sf=document.getElementById("subfilters");
- const isGrocery=activeCat.toLowerCase()==="grocery";
- const categoryProducts=products.filter(p=>String(p.category||"").toLowerCase()===activeCat.toLowerCase());
+ const isGrocery=activeCat.toLowerCase().includes("grocery");
+ const categoryProducts=products.filter(p=>String(p.category||"").toLowerCase().includes(activeCat.toLowerCase())||activeCat.toLowerCase().includes(String(p.category||"").toLowerCase()));
  const actualSubs=[...new Set(categoryProducts.map(p=>String(p.sub_category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const options=isGrocery?grocerySubs:actualSubs.map((label,i)=>({id:"custom-"+i,label,keys:[]}));
  sf.hidden=activeCat==="all"||(!isGrocery&&!actualSubs.length);
