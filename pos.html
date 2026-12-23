@@ -20,7 +20,7 @@
 const SUPABASE_URL="https://ajalbisykxrawpfsealr.supabase.co",KEY="sb_publishable_sVPWPFpZyM98wZj-P85RlQ_vr5HZXHT",ADMIN="tharinduthushara507@gmail.com";let db=null;
 const $=id=>document.getElementById(id),money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2}),safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let products=[],cart={},billNo="";
-function defaultUnit(p){let u=String(p.unit||"").toLowerCase();return /kg|කිලෝ/.test(u)?"kg":/gram|ග්‍රෑම්|(?:^|\\s)g(?:$|\\s)/.test(u)?"g":"pcs"}
+function defaultUnit(p){let u=String(p.unit||"").toLowerCase();return /kg|කිලෝ/.test(u)?"kg":/gram|ග්‍රෑම්|(?:^|\s)g(?:$|\s)/.test(u)?"g":"pcs"}
 function lineTotal(x){return (Number(x.price)||0)*(Number(x.q)||0)*(x.unit==="g"?0.001:1)}
 function displayQty(x){return x.unit==="g"?x.q+" g":x.unit==="kg"?x.q+" kg":x.q+" කෑලි"}
 function msg(id,t){$(id).textContent=t;$(id).classList.remove("hidden")}
