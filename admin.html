@@ -15,7 +15,7 @@ button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:700
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#475569;background:#f8fafc}td button{padding:7px 10px;font-size:12px}
 .tablewrap{overflow:auto}.hidden{display:none!important}.count{font-size:13px;color:var(--muted)}
-.statusSelect{min-width:145px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.item-code-badge{display:inline-block;background:#fff1b8;color:#78350f;border:1px solid #eab308;border-radius:6px;padding:4px 8px;font-weight:900;letter-spacing:.3px;white-space:nowrap}.code-field input{border:2px solid #d6a514;background:#fffbeb;font-weight:800;color:#78350f}.statusSelect{min-width:145px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.box{padding:14px}table{min-width:620px}}
 </style>
 </head>
@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="box">
 <h2 id="formTitle">අලුත් භාණ්ඩයක් එකතු කරන්න</h2><input type="hidden" id="productId">
 <div class="grid">
-<div class="field"><label>Item Code</label><input id="item_code" placeholder="උදා: item-1"><div class="muted">Code එක කැමති වෙලාවක වෙනස් කළ හැකියි.</div></div><div class="field"><label>භාණ්ඩයේ නම *</label><input id="name" placeholder="භාණ්ඩයේ නම"></div>
+<div class="field code-field"><label>🟨 Item Code</label><input id="item_code" placeholder="උදා: item-1"><div class="muted">Code එක කැමති වෙලාවක වෙනස් කළ හැකියි.</div></div><div class="field"><label>භාණ්ඩයේ නම *</label><input id="name" placeholder="භාණ්ඩයේ නම"></div>
 <div class="field"><label>Category</label><input id="category" placeholder="Grocery / Fancy / School Items"></div>
 <div class="field"><label>Sub Category</label><input id="sub_category" placeholder="උප කාණ්ඩය"></div>
 <div class="field"><label>මිල (Rs.)</label><input id="price" type="number" min="0" step="0.01" placeholder="0.00"></div>
@@ -74,7 +74,7 @@ async function loadProducts(){
 }
 function renderRows(){
  const q=$("search").value.trim().toLowerCase(),items=allProducts.filter(p=>String(p.name||"").toLowerCase().includes(q)||String(p.item_code||"").toLowerCase().includes(q));
- $("rows").innerHTML=items.map(p=>'<tr><td><b>'+safe(p.item_code||"")+'</b></td><td>'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px"> ':"")+safe(p.name)+'</td><td>'+safe(p.category||"")+'</td><td>Rs. '+Number(p.price||0).toLocaleString("en-LK")+'</td><td>'+(p.in_stock?"තිබේ":"නැත")+'</td><td>'+(p.price_verified?"ඔව්":"නැත")+'</td><td><button class="secondary" data-edit="'+safe(p.id)+'">Edit</button> <button class="danger" data-del="'+safe(p.id)+'">Delete</button></td></tr>').join("")||'<tr><td colspan="7">භාණ්ඩ හමු නොවීය.</td></tr>';
+ $("rows").innerHTML=items.map(p=>'<tr><td><span class="item-code-badge">'+safe(p.item_code||"CODE නැත")+'</span></td><td>'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px"> ':"")+safe(p.name)+'</td><td>'+safe(p.category||"")+'</td><td>Rs. '+Number(p.price||0).toLocaleString("en-LK")+'</td><td>'+(p.in_stock?"තිබේ":"නැත")+'</td><td>'+(p.price_verified?"ඔව්":"නැත")+'</td><td><button class="secondary" data-edit="'+safe(p.id)+'">Edit</button> <button class="danger" data-del="'+safe(p.id)+'">Delete</button></td></tr>').join("")||'<tr><td colspan="7">භාණ්ඩ හමු නොවීය.</td></tr>';
  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.del));
 }
