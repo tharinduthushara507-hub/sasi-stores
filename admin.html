@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="box">
 <div class="top"><div><h2>භාණ්ඩ ලැයිස්තුව</h2><div class="count" id="productCount">භාණ්ඩ පූරණය කරමින්...</div></div><button class="secondary" id="refreshBtn">Refresh</button></div>
 <div class="field"><input id="search" placeholder="භාණ්ඩ නමෙන් සොයන්න..."></div>
-<div class="tablewrap"><table><thead><tr><th>Item Code</th><th>භාණ්ඩය</th><th>Category</th><th>මිල</th><th>Stock</th><th>මිල තහවුරුද</th><th>ක්‍රියා</th></tr></thead><tbody id="rows"><tr><td colspan="6">පූරණය වෙමින්...</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Item Code</th><th>භාණ්ඩය</th><th>Category</th><th>මිල</th><th>Stock</th><th>මිල තහවුරුද</th><th>ක්‍රියා</th></tr></thead><tbody id="rows"><tr><td colspan="7">පූරණය වෙමින්...</td></tr></tbody></table></div>
 </div>
 <div class="box">
 <div class="top"><div><h2>📦 පාරිභෝගික ඇණවුම්</h2><div class="count" id="orderCount">ඇණවුම් පූරණය කරමින්...</div></div><button class="secondary" id="refreshOrdersBtn">ඇණවුම් Refresh</button></div>
@@ -67,14 +67,14 @@ function message(id,text,type=""){const el=$(id);el.textContent=text;el.classNam
 function showAdmin(user){$("loginBox").classList.add("hidden");$("adminArea").classList.remove("hidden");$("who").textContent=user.email;loadProducts();loadOrders();}
 function clearForm(){$("productId").value="";["item_code","name","category","sub_category","price","unit"].forEach(id=>$(id).value="");$("in_stock").value="true";$("price_verified").value="true";$("productPhoto").value="";$("photoPreview").src="";$("photoPreview").classList.add("hidden");$("formTitle").textContent="අලුත් භාණ්ඩයක් එකතු කරන්න";$("saveBtn").textContent="Save භාණ්ඩය";}
 async function loadProducts(){
- $("rows").innerHTML='<tr><td colspan="6">පූරණය වෙමින්...</td></tr>';
+ $("rows").innerHTML='<tr><td colspan="7">පූරණය වෙමින්...</td></tr>';
  const {data,error}=await db.from("products").select("id,item_code,name,category,sub_category,price,unit,in_stock,price_verified,image_url").order("name");
- if(error){$("rows").innerHTML='<tr><td colspan="6">දෝෂයක්: '+error.message+'</td></tr>';return}
+ if(error){$("rows").innerHTML='<tr><td colspan="7">දෝෂයක්: '+error.message+'</td></tr>';return}
  allProducts=data||[];$("productCount").textContent="මුළු භාණ්ඩ: "+allProducts.length;renderRows();
 }
 function renderRows(){
  const q=$("search").value.trim().toLowerCase(),items=allProducts.filter(p=>String(p.name||"").toLowerCase().includes(q)||String(p.item_code||"").toLowerCase().includes(q));
- $("rows").innerHTML=items.map(p=>'<tr><td>'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px"> ':"")+safe(p.name)+'</td><td>'+safe(p.category||"")+'</td><td>Rs. '+Number(p.price||0).toLocaleString("en-LK")+'</td><td>'+(p.in_stock?"තිබේ":"නැත")+'</td><td>'+(p.price_verified?"ඔව්":"නැත")+'</td><td><button class="secondary" data-edit="'+safe(p.id)+'">Edit</button> <button class="danger" data-del="'+safe(p.id)+'">Delete</button></td></tr>').join("")||'<tr><td colspan="6">භාණ්ඩ හමු නොවීය.</td></tr>';
+ $("rows").innerHTML=items.map(p=>'<tr><td><b>'+safe(p.item_code||"")+'</b></td><td>'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:7px"> ':"")+safe(p.name)+'</td><td>'+safe(p.category||"")+'</td><td>Rs. '+Number(p.price||0).toLocaleString("en-LK")+'</td><td>'+(p.in_stock?"තිබේ":"නැත")+'</td><td>'+(p.price_verified?"ඔව්":"නැත")+'</td><td><button class="secondary" data-edit="'+safe(p.id)+'">Edit</button> <button class="danger" data-del="'+safe(p.id)+'">Delete</button></td></tr>').join("")||'<tr><td colspan="7">භාණ්ඩ හමු නොවීය.</td></tr>';
  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editProduct(b.dataset.edit));
  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteProduct(b.dataset.del));
 }
